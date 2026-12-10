@@ -6772,6 +6772,7 @@ function rCount(){
         const it = ST.items.find(i=>i.id===x.itemId);
         const qty = Math.abs(x.netDiff);
         const cost = qty * n(it?.price);
+        const alreadyLogged = isLoss && isNetLossAlreadyLogged(_curCountPeriod, x.itemId);
         return `<div style="display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid var(--bdr)">
           ${photoThumb(it,30)}
           <div style="flex:1;min-width:0">
@@ -6782,7 +6783,10 @@ function rCount(){
             <div style="font-weight:700;font-size:13px;color:${isLoss?'var(--rtxt)':'var(--itxt)'}">${isLoss?'-':'+'}${qty} τεμ.</div>
             <div style="font-size:10.5px;color:var(--txt2)">${fe(cost)}</div>
           </div>
-          ${isLoss && !isJuly ? `<button class="btn bsm br" onclick="logNetLossAsDamage('${_curCountPeriod}','${x.itemId}',${qty})" title="Καταχώρηση στις Φθορές, ανά outlet"><i class="ti ti-plus"></i>Φθορές</button>` : ''}
+          ${isLoss && !isJuly ? (alreadyLogged
+            ? `<span class="pill po" style="white-space:nowrap"><i class="ti ti-circle-check"></i> Καταχωρήθηκε</span>`
+            : `<button class="btn bsm br" onclick="logNetLossAsDamage('${_curCountPeriod}','${x.itemId}',${qty})" title="Καταχώρηση στις Φθορές, ανά outlet"><i class="ti ti-plus"></i>Φθορές</button>`
+          ) : ''}
         </div>`;
       }).join('');
       const julyNotice = isJuly
@@ -7308,9 +7312,18 @@ function computeUncountedCodes(period){
   return missing;
 }
 
+// Deterministic id prefix per (period, item) — lets logNetLossAsDamage recognize its own
+// previous entries (to block/replace a re-log instead of piling up duplicate cost every time
+// the button is clicked) and lets the count screen show "already logged" instead of the button.
+function _netLossDamagePrefix(period, itemId){ return 'DMG-NETLOSS-'+period+'-'+itemId+'__'; }
+function isNetLossAlreadyLogged(period, itemId){
+  const prefix = _netLossDamagePrefix(period, itemId);
+  return ST.damages.some(d=>d.id && d.id.startsWith(prefix));
+}
 function logNetLossAsDamage(period, itemId, qty){
   if(!isFB()) return;
   if(period === 'july'){ toast('Η απογραφή Ιουλίου είναι ενδεικτική — δεν καταχωρείται στις τελικές Φθορές. Περίμενε την απογραφή Νοεμβρίου.','warn'); return; }
+  if(isNetLossAlreadyLogged(period, itemId)){ toast('Έχει ήδη καταχωρηθεί ως φθορά — δες το Ιστορικό Φθορών','warn'); return; }
   const it = ST.items.find(i=>i.id===itemId); if(!it) return;
   const result = computeCountNetLoss(period);
   const entry = result.items.find(x=>x.itemId===itemId);
@@ -7319,10 +7332,10 @@ function logNetLossAsDamage(period, itemId, qty){
   const deficitOutlets = (entry?.perOutlet||[]).filter(o=>o.rawDiff<0);
   if(!confirm(`Καταχώρηση ${qty} τεμ. ${itemId} ως πραγματική φθορά/απώλεια απογραφής;\n\nΘα κατανεμηθεί στα outlets που είχαν πραγματικό έλλειμμα (όχι σε αυτά που βρήκαν πλεόνασμα) και θα προστεθεί στο ιστορικό Φθορών, ανά outlet.`)) return;
   const tagReason = `Ανεξήγητη απώλεια — Απογραφή ${COUNT_LABELS[period]} (καθαρή, μετά συμψηφισμό μεταφορών)`;
+  const prefix = _netLossDamagePrefix(period, itemId);
   if(!deficitOutlets.length){
     // Fallback: no clear deficit outlet found, log as unattributed
-    const dmgId = 'DMG-'+(++ST._dmgc||1); ST._dmgc = (ST._dmgc||1);
-    ST.damages.push({id:dmgId, itemId, desc:it.desc||'', outlet:'Άγνωστο', qty, cost:qty*n(it.price), reason:tagReason, date:nd()});
+    ST.damages.push({id:prefix+'unknown', itemId, desc:it.desc||'', outlet:'Άγνωστο', qty, cost:qty*n(it.price), reason:tagReason, date:nd()});
   } else {
     const totalDeficit = deficitOutlets.reduce((s,o)=>s+Math.abs(o.rawDiff),0);
     let allocated = 0;
@@ -7331,8 +7344,7 @@ function logNetLossAsDamage(period, itemId, qty){
       const share = isLast ? (qty-allocated) : Math.round(qty * Math.abs(o.rawDiff)/totalDeficit);
       allocated += share;
       if(share<=0) return;
-      const dmgId = 'DMG-'+(++ST._dmgc||1); ST._dmgc = (ST._dmgc||1);
-      ST.damages.push({id:dmgId, itemId, desc:it.desc||'', outlet:o.outlet, qty:share, cost:share*n(it.price), reason:tagReason, date:nd()});
+      ST.damages.push({id:prefix+o.outlet, itemId, desc:it.desc||'', outlet:o.outlet, qty:share, cost:share*n(it.price), reason:tagReason, date:nd()});
     });
   }
   sch(); toast(`Καταχωρήθηκε στις Φθορές — κατανεμημένο ανά outlet ✓`); rCount(); rDmg(); badges();
