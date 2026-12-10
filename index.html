@@ -5529,7 +5529,10 @@ function toggleBelowParFilter(){
 }
 
 function clearPoQtys(){
-  document.querySelectorAll('.po-qty-input,.po-price-input').forEach(inp=>inp.value='');
+  // Scoped to this table — .po-price-input is reused by the Pending/Received order screens,
+  // whose fields this must not blank out.
+  const tbl = document.getElementById('poItemListTbl');
+  if(tbl) tbl.querySelectorAll('.po-qty-input,.po-price-input').forEach(inp=>inp.value='');
   updatePoSelCount();
   toast('Ποσότητες καθαρίστηκαν');
 }
@@ -5675,8 +5678,13 @@ function setPoItemStatus(itemId, field, val){
 }
 
 function updatePoSelCount(){
-  const qtyInputs = document.querySelectorAll('.po-qty-input');
-  const priceInputs = document.querySelectorAll('.po-price-input');
+  // Scoped to this one table — .po-price-input is reused (unrelated, independently-handled
+  // inputs) by the Pending/Received order screens, and a plain document-wide query would pull
+  // those in too, desyncing the index-based qty<->price pairing below and showing (or even
+  // submitting, see submitBatchPO) the wrong price for a line.
+  const tbl = document.getElementById('poItemListTbl');
+  const qtyInputs = tbl ? tbl.querySelectorAll('.po-qty-input') : [];
+  const priceInputs = tbl ? tbl.querySelectorAll('.po-price-input') : [];
   let count = 0, grandTotal = 0;
   qtyInputs.forEach((qInp, idx) => {
     const qty = parseInt(qInp.value)||0;
@@ -5707,8 +5715,11 @@ function submitBatchPO(){
   const sup = (document.getElementById('poBatchSup')?.value||'').trim();
   const date = document.getElementById('poBatchDate')?.value||'';
   const seasonYear = parseInt(document.getElementById('poBatchSeasonYear')?.value) || autoSeasonYear(nd());
-  const qtyInputs = document.querySelectorAll('.po-qty-input');
-  const priceInputs = document.querySelectorAll('.po-price-input');
+  // Scoped to this one table for the same reason as updatePoSelCount() — otherwise this can
+  // submit real orders at the wrong price, not just display one.
+  const tbl = document.getElementById('poItemListTbl');
+  const qtyInputs = tbl ? tbl.querySelectorAll('.po-qty-input') : [];
+  const priceInputs = tbl ? tbl.querySelectorAll('.po-price-input') : [];
   const lines = [];
   qtyInputs.forEach((inp,idx)=>{
     const qty = parseInt(inp.value);
