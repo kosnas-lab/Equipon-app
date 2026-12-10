@@ -6797,7 +6797,10 @@ function rCount(){
         <div style="font-size:11.5px;color:var(--txt2);margin-bottom:8px">Υπολογισμένο αθροίζοντας ΟΛΑ τα εγκεκριμένα outlets ανά κωδικό — διαφορές που αλληλοαναιρούνται μεταξύ outlets θεωρούνται μεταφορά εξοπλισμού, όχι απώλεια.${isJuly?'':' Πάτησε "Φθορές" σε μια απώλεια για να καταχωρηθεί στο ιστορικό Φθορών, κατανεμημένη στα outlets που πραγματικά είχαν έλλειμμα.'}</div>
         ${julyNotice}
         ${coverageNote}
-        ${realLoss.length ? `<div style="margin-top:10px;font-weight:700;color:var(--rtxt);font-size:12.5px">Απώλεια (${realLoss.length})</div>${rowsHtml(realLoss,true)}` : ''}
+        ${realLoss.length ? `<div style="margin-top:10px;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap">
+          <div style="font-weight:700;color:var(--rtxt);font-size:12.5px">Απώλεια (${realLoss.length})</div>
+          ${!isJuly && realLoss.some(x=>!isNetLossAlreadyLogged(_curCountPeriod,x.itemId)) ? `<button class="btn bsm br" onclick="logAllNetLossAsDamage('${_curCountPeriod}')" title="Καταχώρηση όλων των μη καταχωρημένων απωλειών σε ένα βήμα"><i class="ti ti-plus"></i>Καταχώρηση Όλων ως Φθορές</button>` : ''}
+        </div>${rowsHtml(realLoss,true)}` : ''}
         ${realSurplus.length ? `<div style="margin-top:10px;font-weight:700;color:var(--itxt);font-size:12.5px">Βρέθηκε επιπλέον (${realSurplus.length})</div>${rowsHtml(realSurplus,false)}` : ''}
         ${!realLoss.length && !realSurplus.length ? `<div style="margin-top:8px;font-size:12.5px;color:var(--otxt)"><i class="ti ti-check"></i> Καμία πραγματική απώλεια — όλες οι διαφορές ήταν μεταφορές μεταξύ outlets ✓</div>` : ''}
       </div>`;
@@ -7320,34 +7323,55 @@ function isNetLossAlreadyLogged(period, itemId){
   const prefix = _netLossDamagePrefix(period, itemId);
   return ST.damages.some(d=>d.id && d.id.startsWith(prefix));
 }
+// Shared by logNetLossAsDamage (one item) and logAllNetLossAsDamage (every unlogged loss at
+// once) — attributes the loss proportionally to outlets that actually showed a shortage
+// (outlets with a surplus received transferred stock and aren't at fault) and pushes the
+// resulting ST.damages entries under this item/period's deterministic id prefix.
+function _logSingleNetLossItem(period, entry){
+  const it = ST.items.find(i=>i.id===entry.itemId); if(!it) return;
+  const qty = Math.abs(entry.netDiff);
+  const deficitOutlets = (entry.perOutlet||[]).filter(o=>o.rawDiff<0);
+  const tagReason = `Ανεξήγητη απώλεια — Απογραφή ${COUNT_LABELS[period]} (καθαρή, μετά συμψηφισμό μεταφορών)`;
+  const prefix = _netLossDamagePrefix(period, entry.itemId);
+  if(!deficitOutlets.length){
+    // Fallback: no clear deficit outlet found, log as unattributed
+    ST.damages.push({id:prefix+'unknown', itemId:entry.itemId, desc:it.desc||'', outlet:'Άγνωστο', qty, cost:qty*n(it.price), reason:tagReason, date:nd()});
+    return;
+  }
+  const totalDeficit = deficitOutlets.reduce((s,o)=>s+Math.abs(o.rawDiff),0);
+  let allocated = 0;
+  deficitOutlets.forEach((o,idx)=>{
+    const isLast = idx===deficitOutlets.length-1;
+    const share = isLast ? (qty-allocated) : Math.round(qty * Math.abs(o.rawDiff)/totalDeficit);
+    allocated += share;
+    if(share<=0) return;
+    ST.damages.push({id:prefix+o.outlet, itemId:entry.itemId, desc:it.desc||'', outlet:o.outlet, qty:share, cost:share*n(it.price), reason:tagReason, date:nd()});
+  });
+}
 function logNetLossAsDamage(period, itemId, qty){
   if(!isFB()) return;
   if(period === 'july'){ toast('Η απογραφή Ιουλίου είναι ενδεικτική — δεν καταχωρείται στις τελικές Φθορές. Περίμενε την απογραφή Νοεμβρίου.','warn'); return; }
   if(isNetLossAlreadyLogged(period, itemId)){ toast('Έχει ήδη καταχωρηθεί ως φθορά — δες το Ιστορικό Φθορών','warn'); return; }
-  const it = ST.items.find(i=>i.id===itemId); if(!it) return;
   const result = computeCountNetLoss(period);
   const entry = result.items.find(x=>x.itemId===itemId);
-  // Attribute the loss proportionally to outlets that actually showed a shortage
-  // (outlets with a surplus received transferred stock and aren't at fault)
-  const deficitOutlets = (entry?.perOutlet||[]).filter(o=>o.rawDiff<0);
+  if(!entry) return;
   if(!confirm(`Καταχώρηση ${qty} τεμ. ${itemId} ως πραγματική φθορά/απώλεια απογραφής;\n\nΘα κατανεμηθεί στα outlets που είχαν πραγματικό έλλειμμα (όχι σε αυτά που βρήκαν πλεόνασμα) και θα προστεθεί στο ιστορικό Φθορών, ανά outlet.`)) return;
-  const tagReason = `Ανεξήγητη απώλεια — Απογραφή ${COUNT_LABELS[period]} (καθαρή, μετά συμψηφισμό μεταφορών)`;
-  const prefix = _netLossDamagePrefix(period, itemId);
-  if(!deficitOutlets.length){
-    // Fallback: no clear deficit outlet found, log as unattributed
-    ST.damages.push({id:prefix+'unknown', itemId, desc:it.desc||'', outlet:'Άγνωστο', qty, cost:qty*n(it.price), reason:tagReason, date:nd()});
-  } else {
-    const totalDeficit = deficitOutlets.reduce((s,o)=>s+Math.abs(o.rawDiff),0);
-    let allocated = 0;
-    deficitOutlets.forEach((o,idx)=>{
-      const isLast = idx===deficitOutlets.length-1;
-      const share = isLast ? (qty-allocated) : Math.round(qty * Math.abs(o.rawDiff)/totalDeficit);
-      allocated += share;
-      if(share<=0) return;
-      ST.damages.push({id:prefix+o.outlet, itemId, desc:it.desc||'', outlet:o.outlet, qty:share, cost:share*n(it.price), reason:tagReason, date:nd()});
-    });
-  }
+  _logSingleNetLossItem(period, entry);
   sch(); toast(`Καταχωρήθηκε στις Φθορές — κατανεμημένο ανά outlet ✓`); rCount(); rDmg(); badges();
+}
+// Logs every NOT-yet-logged loss code from the current (approved-outlets) net-loss result in
+// one step, instead of clicking "Φθορές" once per code — same per-outlet attribution logic,
+// just looped, with a single confirmation showing the total count/cost upfront.
+function logAllNetLossAsDamage(period){
+  if(!isFB()) return;
+  if(period === 'july'){ toast('Η απογραφή Ιουλίου είναι ενδεικτική — δεν καταχωρείται στις τελικές Φθορές. Περίμενε την απογραφή Νοεμβρίου.','warn'); return; }
+  const result = computeCountNetLoss(period, false, countScopeOutlets());
+  const pending = result.items.filter(x=>x.netDiff<0 && !isNetLossAlreadyLogged(period, x.itemId));
+  if(!pending.length){ toast('Δεν υπάρχουν νέες απώλειες προς καταχώρηση','warn'); return; }
+  const totalCost = pending.reduce((s,x)=>{ const it=ST.items.find(i=>i.id===x.itemId); return s + Math.abs(x.netDiff)*n(it?.price); },0);
+  if(!confirm(`Καταχώρηση ΟΛΩΝ των απωλειών (${pending.length} κωδικοί, συνολικό κόστος ${fe(totalCost)}) ως πραγματικές φθορές απογραφής;\n\nΘα κατανεμηθούν στα outlets που είχαν πραγματικό έλλειμμα (όχι σε αυτά που βρήκαν πλεόνασμα) και θα προστεθούν στο ιστορικό Φθορών, ανά outlet.`)) return;
+  pending.forEach(entry=>_logSingleNetLossItem(period, entry));
+  sch(); toast(`Καταχωρήθηκαν ${pending.length} κωδικοί στις Φθορές ✓`); rCount(); rDmg(); badges();
 }
 
 function exportCountExcel(){
