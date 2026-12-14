@@ -5728,6 +5728,22 @@ function itemMatchesDept(it, dept){
   if(!outs.length) return true;
   return dept==='kitchen' ? outs.some(x=>kitchens.includes(x)) : outs.some(x=>!kitchens.includes(x));
 }
+// Falls back to a status derived straight from ST.orders when poItemStatus was never set for
+// this item — covers orders placed through a flow that (at the time) didn't update it (an older
+// bug in submitPMBatchPO()/submitLinenBatchPO(), now fixed going forward, but already-placed
+// orders never got backfilled) as well as any future gap of the same shape. An explicitly-set
+// poItemStatus (including a manual override via the dropdown) always takes priority.
+function effectivePoItemStatus(itemId){
+  const ps = (ST.poItemStatus||{})[itemId];
+  if(ps && ps.status) return ps.status;
+  const itemOrders = ST.orders.filter(o=>o.itemId===itemId);
+  if(!itemOrders.length) return '';
+  const ordQty = itemOrders.reduce((s,o)=>s+n(o.ordQty),0);
+  const recQty = itemOrders.reduce((s,o)=>s+n(o.recQty||0),0);
+  if(ordQty>0 && recQty>=ordQty) return 'received';
+  if(itemOrders.some(o=>o.status==='Ordered'||o.status==='Partial')) return 'pending';
+  return '';
+}
 function rPOItemList(){
   const q = (document.getElementById('poItemQ')?.value||'').toLowerCase();
   const cat = document.getElementById('poItemCat')?.value||'';
@@ -5738,10 +5754,10 @@ function rPOItemList(){
     if(q && !fuzzyMatch(i.id,q) && !fuzzyMatch(i.desc,q) && !fuzzyMatch(i.cat,q)) return false;
     if(cat && i.cat!==cat) return false;
     if(!ST.poItemStatus) ST.poItemStatus = {};
-    const ps = ST.poItemStatus[i.id]||{};
-    if(statusFlt==='need' && ps.status!=='need') return false;
-    if(statusFlt==='pending' && ps.status!=='pending') return false;
-    if(statusFlt==='received' && ps.status!=='received') return false;
+    const effStatus = effectivePoItemStatus(i.id);
+    if(statusFlt==='need' && effStatus!=='need') return false;
+    if(statusFlt==='pending' && effStatus!=='pending') return false;
+    if(statusFlt==='received' && effStatus!=='received') return false;
     if(statusFlt==='belowpar' && !(i.par>0 && totalStock(i.id)<i.par)) return false;
     return true;
   });
@@ -5764,12 +5780,13 @@ function rPOItemList(){
     const gap = i.par>0 ? tot - n(i.par) : null;
     const belowPar = gap!==null && gap<0;
     const ps = (ST.poItemStatus||{})[i.id]||{};
-    const rowBg = rowColors[ps.status||''] || (belowPar ? 'var(--wbg)' : '');
+    const effStatus = effectivePoItemStatus(i.id);
+    const rowBg = rowColors[effStatus] || (belowPar ? 'var(--wbg)' : '');
     const gapHtml = gap===null ? '<span style="color:var(--txt2)">—</span>'
       : gap===0 ? '<span style="color:var(--otxt);font-weight:700">OK</span>'
       : gap>0 ? `<span style="color:var(--otxt);font-weight:600">+${fm(gap)}</span>`
       : `<span style="color:var(--rtxt);font-weight:700">${fm(gap)}</span>`;
-    const selStyle = statusColors[ps.status||''];
+    const selStyle = statusColors[effStatus];
     return `<tr style="${rowBg?'background:'+rowBg:''}">
       <td>${photoThumb(i,34)}</td>
       <td><code style="font-size:11px">${i.id}</code></td>
@@ -5785,10 +5802,10 @@ function rPOItemList(){
         <select style="height:30px;font-size:11.5px;padding:0 6px;border-radius:var(--r);border:1px solid;${selStyle};cursor:pointer;width:120px"
           onchange="setPoItemStatus('${i.id}','status',this.value);rPOItemList()"
           data-id="${i.id}">
-          <option value="" ${!ps.status?'selected':''}>— Χωρίς status —</option>
-          <option value="need" ${ps.status==='need'?'selected':''}>🔴 Need Order</option>
-          <option value="pending" ${ps.status==='pending'?'selected':''}>🟠 Pending Order</option>
-          <option value="received" ${ps.status==='received'?'selected':''}>🟢 Received</option>
+          <option value="" ${!effStatus?'selected':''}>— Χωρίς status —</option>
+          <option value="need" ${effStatus==='need'?'selected':''}>🔴 Need Order</option>
+          <option value="pending" ${effStatus==='pending'?'selected':''}>🟠 Pending Order</option>
+          <option value="received" ${effStatus==='received'?'selected':''}>🟢 Received</option>
         </select>
       </td>
       <td><input type="date" class="fi" style="height:30px;font-size:11.5px;padding:0 6px" value="${ps.orderDate||''}"
