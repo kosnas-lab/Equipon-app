@@ -1628,6 +1628,13 @@ tr.totals-row td{font-weight:700;background:var(--bg2);border-top:2px solid var(
   <div id="poTabContent-pending" style="display:none">
     <div class="card">
       <div class="stitle"><span><i class="ti ti-clock" style="color:var(--wtxt)"></i>Εκκρεμείς Παραγγελίες</span></div>
+      <div style="margin-bottom:12px">
+        <select id="poPendingDeptFlt" class="fi" style="width:220px" onchange="rPOPending()">
+          <option value="">Όλα τα Departments</option>
+          <option value="service">Μόνο Σέρβις</option>
+          <option value="kitchen">Μόνο Κουζίνα</option>
+        </select>
+      </div>
       <div class="tw"><table><thead><tr>
         <th>PO#</th><th>Ημ/νία</th><th>Προμηθευτής</th><th style="width:42px">Φωτο</th>
         <th>Κωδικός</th><th>Outlets</th><th>Περιγραφή</th>
@@ -5954,7 +5961,14 @@ function submitNeededBatchPO(){
 }
 
 function rPOPending(){
-  const fi = ST.orders.filter(o=>(o.status==='Ordered'||o.status==='Partial') && !ST.items.find(i=>i.id===o.itemId)?.isLinen && !ST.items.find(i=>i.id===o.itemId)?.isPM).slice().reverse();
+  const deptFlt = document.getElementById('poPendingDeptFlt')?.value || '';
+  const fi = ST.orders.filter(o=>{
+    if(!(o.status==='Ordered'||o.status==='Partial')) return false;
+    const it = ST.items.find(i=>i.id===o.itemId);
+    if(it?.isLinen || it?.isPM) return false;
+    if(deptFlt && !orderSection(o, deptFlt)) return false;
+    return true;
+  }).slice().reverse();
   document.getElementById('poPendingTbl').innerHTML = fi.map(o=>{
     const it=ST.items.find(i=>i.id===o.itemId);
     const pend=Math.max(0,n(o.ordQty)-n(o.recQty));
