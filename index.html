@@ -2458,7 +2458,8 @@ function applyStateDefaults(){
   if(!ST.invoices) ST.invoices = [];
   if(!ST._invc) ST._invc = 1;
   if(!ST.poItemStatus) ST.poItemStatus = {}; // {itemId: {status:'need'|'pending'|'received', orderDate:'', receiveDate:''}}
-  if(!ST.budgets) ST.budgets = {}; // {year: amount} — annual equipment order budget set by management
+  if(!ST.budgets) ST.budgets = {}; // {year: amount} — annual equipment order budget set by management (Σέρβις & Κουζίνα combined)
+  if(!ST.categoryBudgets) ST.categoryBudgets = {}; // {linen|pm|beach: {year: amount}} — separate annual budgets for Λινά/Γραφική Ύλη/Beach Experience
   if(!ST.outletCovers) ST.outletCovers = {};
   Object.keys(DEF_OUTLET_COVERS).forEach(o=>{ if(ST.outletCovers[o]===undefined) ST.outletCovers[o] = DEF_OUTLET_COVERS[o]; });
   if(!ST.seasonStartMMDD) ST.seasonStartMMDD = DEF_SEASON_START_MMDD;
@@ -3451,6 +3452,46 @@ function orderSection(o, section){
   if(!outs.length) return true;
   return section==='kitchen' ? outs.some(x=>kitchens.includes(x)) : outs.some(x=>!kitchens.includes(x));
 }
+
+// Λινά/Γραφική Ύλη/Beach Experience each get their own separate annual budget (ST.categoryBudgets),
+// distinct from the combined Σέρβις & Κουζίνα one (ST.budgets) — "beach" matches by outlet name
+// since, unlike isLinen/isPM, there's no item flag for it; it'll show €0 until that outlet exists
+// and codes get assigned to it under exactly this name.
+const BEACH_EXPERIENCE_OUTLET = 'Beach Experience';
+function categoryOrdersSpent(category, year){
+  return ST.orders.filter(o=>{
+    if(orderYear(o)!==year) return false;
+    const it = ST.items.find(i=>i.id===o.itemId); if(!it) return false;
+    if(category==='linen') return !!it.isLinen;
+    if(category==='pm') return !!it.isPM;
+    if(category==='beach') return !it.isLinen && !it.isPM && itemOutlets(it).includes(BEACH_EXPERIENCE_OUTLET);
+    return false;
+  }).reduce((s,o)=>s+n(o.cost),0);
+}
+function setCategoryBudget(category, year){
+  if(!isFB()){ toast('Δεν έχετε πρόσβαση','warn'); return; }
+  const val = parseFloat(document.getElementById('catBudgetInput_'+category).value);
+  if(isNaN(val) || val<0){ toast('Βάλτε έγκυρο ποσό','warn'); return; }
+  if(!ST.categoryBudgets) ST.categoryBudgets = {};
+  if(!ST.categoryBudgets[category]) ST.categoryBudgets[category] = {};
+  ST.categoryBudgets[category][year] = val;
+  sch(); toast(`Προϋπολογισμός ορίστηκε: ${fe(val)} ✓`); rDash();
+}
+function categoryBudgetRow(label, category, catBudget, catSpent, viewYear, editable){
+  const catRemaining = catBudget - catSpent;
+  const budgetCell = editable
+    ? `<div style="display:flex;gap:6px;align-items:center">
+        <input class="fi" type="number" min="0" step="0.01" id="catBudgetInput_${category}" value="${catBudget||''}" placeholder="π.χ. 5000" style="width:110px;height:30px;font-size:12px">
+        <button class="btn bsm bi" onclick="setCategoryBudget('${category}',${viewYear})" title="Αποθήκευση"><i class="ti ti-device-floppy"></i></button>
+      </div>`
+    : (catBudget>0 ? fe(catBudget) : '<span style="color:var(--txt2)">ορίζεται πάνω</span>');
+  return `<tr>
+    <td style="font-weight:700">${label}</td>
+    <td>${budgetCell}</td>
+    <td class="num">${fe(catSpent)}</td>
+    <td class="num" style="font-weight:700;color:${catBudget>0?(catRemaining<0?'var(--rtxt)':'var(--otxt)'):'var(--txt2)'}">${catBudget>0?fe(catRemaining):'—'}</td>
+  </tr>`;
+}
 function renderBudgetCard(curYear, spentThisYearForCurrent){
   const wrap = document.getElementById('budgetCard');
   if(!wrap) return;
@@ -3463,6 +3504,23 @@ function renderBudgetCard(curYear, spentThisYearForCurrent){
   const budget = n(ST.budgets[viewYear]);
   const remaining = budget - spentThisYear;
   const pctUsed = budget>0 ? Math.min(100, Math.round(spentThisYear/budget*100)) : 0;
+
+  // Λινά/Γραφική Ύλη/Beach Experience each carry their own separate budget — Σέρβις & Κουζίνα's
+  // "main" spend is the residual (total minus those three), so the four categories partition
+  // the grand total cleanly instead of double-counting it.
+  const linenSpent = categoryOrdersSpent('linen', viewYear);
+  const pmSpent = categoryOrdersSpent('pm', viewYear);
+  const beachSpent = categoryOrdersSpent('beach', viewYear);
+  const mainSpent = spentThisYear - linenSpent - pmSpent - beachSpent;
+  const linenBudget = n(ST.categoryBudgets.linen && ST.categoryBudgets.linen[viewYear]);
+  const pmBudget = n(ST.categoryBudgets.pm && ST.categoryBudgets.pm[viewYear]);
+  const beachBudget = n(ST.categoryBudgets.beach && ST.categoryBudgets.beach[viewYear]);
+  const grandBudget = budget + linenBudget + pmBudget + beachBudget;
+  const grandRemaining = grandBudget - spentThisYear;
+  const categoryRowsHtml = categoryBudgetRow('Σέρβις &amp; Κουζίνα', 'main', budget, mainSpent, viewYear, false)
+    + categoryBudgetRow('Λινά', 'linen', linenBudget, linenSpent, viewYear, true)
+    + categoryBudgetRow('Γραφική Ύλη', 'pm', pmBudget, pmSpent, viewYear, true)
+    + categoryBudgetRow('Beach Experience', 'beach', beachBudget, beachSpent, viewYear, true);
 
   // Year selector options: a reasonable range around current year, plus any years that already have a budget or orders
   const orderYears = new Set(ST.orders.map(o=>orderYear(o)).filter(Boolean));
@@ -3507,6 +3565,19 @@ function renderBudgetCard(curYear, spentThisYearForCurrent){
       <div class="kcard" style="min-width:140px"><div class="klbl">Ξοδεύτηκαν ${viewYear} — Κουζίνα</div><div class="kval i">${fe(spentKitchen)}</div><div class="ksub">μόνο outlets κουζίνας</div></div>
     </div>
     ${budget>0 ? `<div class="pbar" style="height:8px;margin-bottom:16px"><div class="pf" style="width:${pctUsed}%;background:${pctUsed<70?'var(--otxt)':pctUsed<100?'var(--wtxt)':'var(--rtxt)'}"></div></div>` : ''}
+    <div style="font-size:11px;font-weight:600;color:var(--txt2);margin-bottom:8px">ΠΡΟΫΠΟΛΟΓΙΣΜΟΣ ΑΝΑ ΚΑΤΗΓΟΡΙΑ (${viewYear})</div>
+    <div style="font-size:11px;color:var(--txt2);margin-bottom:8px">Σέρβις &amp; Κουζίνα μοιράζονται τον προϋπολογισμό που ορίζεται πάνω — Λινά, Γραφική Ύλη και Beach Experience έχουν ο καθένας δικό του, ξεχωριστό προϋπολογισμό εδώ.</div>
+    <div class="tw" style="margin-bottom:16px"><table><thead><tr>
+      <th>Κατηγορία</th><th>Προϋπολογισμός €</th><th class="num">Ξοδεύτηκαν €</th><th class="num">Υπόλοιπο €</th>
+    </tr></thead><tbody>
+      ${categoryRowsHtml}
+      <tr style="background:var(--ibg);font-weight:700">
+        <td>ΣΥΝΟΛΟ</td>
+        <td>${grandBudget>0?fe(grandBudget):'—'}</td>
+        <td class="num">${fe(spentThisYear)}</td>
+        <td class="num" style="color:${grandBudget>0?(grandRemaining<0?'var(--rtxt)':'var(--otxt)'):'var(--txt2)'}">${grandBudget>0?fe(grandRemaining):'—'}</td>
+      </tr>
+    </tbody></table></div>
     <div style="font-size:11px;font-weight:600;color:var(--txt2);margin-bottom:8px">ΣΥΓΚΡΙΣΗ ΕΤΩΝ</div>
     <div class="tw"><table><thead><tr>
       <th>Έτος</th><th class="num">Προϋπολογισμός €</th><th class="num">Ξοδεύτηκαν €</th><th class="num">Υπόλοιπο €</th>
