@@ -6193,6 +6193,15 @@ function submitLinenBatchPO(){
       supplier:sup||it.supplier||'', ordQty:qty, recQty:0,
       price, cost:qty*price, expectedDate:date, date:nd(), status:'Ordered', seasonYear, batchId
     });
+    // Same per-item status update the equipment order flow already does — without it, the
+    // "Νέα Παραγγελία" status column (and the "Need/Pending/Received" status filter) can't tell
+    // a linen code just got ordered, even though ST.orders itself is correct.
+    if(!ST.poItemStatus) ST.poItemStatus = {};
+    ST.poItemStatus[id] = {
+      ...(ST.poItemStatus[id]||{}),
+      status:'pending',
+      orderDate: new Date().toISOString().slice(0,10)
+    };
   });
   sch();
   document.querySelectorAll('.po-linen-qty-input,.po-linen-price-input').forEach(inp=>inp.value='');
@@ -8561,6 +8570,15 @@ function submitPMBatchPO(){
       supplier:sup||it.supplier||'', ordQty:qty, recQty:0,
       price, cost:qty*price, expectedDate:date, date:nd(), status:'Ordered', seasonYear, batchId
     });
+    // Same per-item status update the equipment order flow already does — without it, the
+    // "Νέα Παραγγελία" status column (and the "Need/Pending/Received" status filter) can't tell
+    // a PM code just got ordered, even though ST.orders itself is correct.
+    if(!ST.poItemStatus) ST.poItemStatus = {};
+    ST.poItemStatus[id] = {
+      ...(ST.poItemStatus[id]||{}),
+      status:'pending',
+      orderDate: new Date().toISOString().slice(0,10)
+    };
   });
   sch();
   document.querySelectorAll('.po-pm-qty-input,.po-pm-price-input').forEach(inp=>inp.value='');
