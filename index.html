@@ -1553,6 +1553,14 @@ tr.totals-row td{font-weight:700;background:var(--bg2);border-top:2px solid var(
       </div>
       <div class="srow" style="margin-bottom:8px">
         <input type="text" id="poItemQ" placeholder="🔍 Φιλτράρισμα κωδικού, περιγραφής ή κατηγορίας..." oninput="rPOItemList()" style="flex:1">
+        <select id="poItemDeptFlt" class="fi" style="width:200px" onchange="rPOItemList()" title="Ποιο department θες να παραγγείλεις">
+          <option value="">Εξοπλισμός (όλα)</option>
+          <option value="service">Μόνο Σέρβις</option>
+          <option value="kitchen">Μόνο Κουζίνα</option>
+          <option value="linen">Μόνο Λινά</option>
+          <option value="pm">Μόνο Γραφική Ύλη</option>
+          <option value="beach">Μόνο Beach Experience</option>
+        </select>
         <select id="poItemCat" onchange="rPOItemList()"><option value="">Όλες κατηγορίες</option></select>
         <select id="poStatusFlt" onchange="rPOItemList()" style="height:36px;font-size:13px;padding:0 10px;border:1px solid var(--bdr2);border-radius:var(--r)">
           <option value="">Όλα τα status</option>
@@ -5692,12 +5700,28 @@ function rPOOverview(){
   document.getElementById('poOverviewCnt').textContent = `${items.length} κωδικοί`;
 }
 
+// Shared by the "Νέα Παραγγελία" item list and (via orderMatchesDept, for existing orders) the
+// Pending Orders screen — "" (Εξοπλισμός/Όλα) keeps the original equipment-only scope; Λινά and
+// Γραφική Ύλη still have their own dedicated order-entry tabs too, this is just an additional,
+// more consolidated way to place an order for them without switching tabs.
+function itemMatchesDept(it, dept){
+  if(dept==='linen') return !!it.isLinen;
+  if(dept==='pm') return !!it.isPM;
+  if(dept==='beach') return !it.isLinen && !it.isPM && itemOutlets(it).includes(BEACH_EXPERIENCE_OUTLET);
+  if(it.isLinen || it.isPM) return false;
+  if(!dept) return true;
+  const outs = itemOutlets(it);
+  const kitchens = OUTLET_GROUPS.KITCHENS || [];
+  if(!outs.length) return true;
+  return dept==='kitchen' ? outs.some(x=>kitchens.includes(x)) : outs.some(x=>!kitchens.includes(x));
+}
 function rPOItemList(){
   const q = (document.getElementById('poItemQ')?.value||'').toLowerCase();
   const cat = document.getElementById('poItemCat')?.value||'';
   const statusFlt = document.getElementById('poStatusFlt')?.value||'';
+  const deptFlt = document.getElementById('poItemDeptFlt')?.value||'';
   let items = ST.items.filter(i=>{
-    if(i.isLinen || i.isPM) return false;
+    if(!itemMatchesDept(i, deptFlt)) return false;
     if(q && !fuzzyMatch(i.id,q) && !fuzzyMatch(i.desc,q) && !fuzzyMatch(i.cat,q)) return false;
     if(cat && i.cat!==cat) return false;
     if(!ST.poItemStatus) ST.poItemStatus = {};
@@ -5968,11 +5992,7 @@ function submitNeededBatchPO(){
 // same screen also show one of those departments on its own, without switching tabs.
 function orderMatchesDept(o, dept){
   const it = ST.items.find(i=>i.id===o.itemId); if(!it) return false;
-  if(dept==='linen') return !!it.isLinen;
-  if(dept==='pm') return !!it.isPM;
-  if(dept==='beach') return !it.isLinen && !it.isPM && itemOutlets(it).includes(BEACH_EXPERIENCE_OUTLET);
-  if(it.isLinen || it.isPM) return false; // "", 'service', 'kitchen' — equipment only
-  return dept ? orderSection(o, dept) : true;
+  return itemMatchesDept(it, dept);
 }
 function rPOPending(){
   const deptFlt = document.getElementById('poPendingDeptFlt')?.value || '';
