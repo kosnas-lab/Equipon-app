@@ -1514,6 +1514,14 @@ tr.totals-row td{font-weight:700;background:var(--bg2);border-top:2px solid var(
       </div>
       <div class="srow" style="margin-bottom:8px">
         <input type="text" id="poOverviewQ" placeholder="🔍 Φιλτράρισμα κωδικού, περιγραφής ή κατηγορίας..." oninput="rPOOverview()" style="flex:1">
+        <select id="poOverviewDeptFlt" class="fi" style="width:200px" onchange="rPOOverview()" title="Ποιο department θες να δεις">
+          <option value="">Όλα τα departments</option>
+          <option value="service">Μόνο Σέρβις</option>
+          <option value="kitchen">Μόνο Κουζίνα</option>
+          <option value="linen">Μόνο Λινά</option>
+          <option value="pm">Μόνο Γραφική Ύλη</option>
+          <option value="beach">Μόνο Beach Experience</option>
+        </select>
         <select id="poOverviewStatusFlt" onchange="rPOOverview()" style="height:36px;font-size:13px;padding:0 10px;border:1px solid var(--bdr2);border-radius:var(--r)">
           <option value="">Όλα τα status</option>
           <option value="any">📦 Έχουν παραγγελθεί</option>
@@ -5649,7 +5657,12 @@ function clearPoQtys(){
 function rPOOverview(){
   const q = (document.getElementById('poOverviewQ')?.value||'').toLowerCase();
   const statusFlt = document.getElementById('poOverviewStatusFlt')?.value||'';
+  // Unlike the other two order screens, this one already shows every department by default
+  // (nothing excluded) — so the dropdown only narrows anything down when a specific department
+  // is actually picked, rather than redefining what "" means here.
+  const deptFlt = document.getElementById('poOverviewDeptFlt')?.value||'';
   const items = ST.items.filter(i=>{
+    if(deptFlt && !itemMatchesDept(i, deptFlt)) return false;
     if(q && !fuzzyMatch(i.id,q) && !fuzzyMatch(i.desc,q) && !fuzzyMatch(i.cat,q)) return false;
     return true;
   }).map(i=>{
