@@ -3439,12 +3439,27 @@ function rDashOutlet(){
 
 let _budgetViewYear = null;
 
+// Same Σέρβις/Κουζίνα split the Inventory screen's section filter already uses: an item (and
+// so its orders) counts as Κουζίνα if assigned to any kitchen outlet, Σέρβις if assigned to any
+// non-kitchen outlet — both, for an item assigned to outlets on each side, same as that filter
+// treats it as matching both. An unassigned item ("applies everywhere") counts as both too, so
+// these two totals can each include it and needn't add up to the overall spent total.
+function orderSection(o, section){
+  const it = ST.items.find(i=>i.id===o.itemId); if(!it) return false;
+  const outs = itemOutlets(it);
+  const kitchens = OUTLET_GROUPS.KITCHENS || [];
+  if(!outs.length) return true;
+  return section==='kitchen' ? outs.some(x=>kitchens.includes(x)) : outs.some(x=>!kitchens.includes(x));
+}
 function renderBudgetCard(curYear, spentThisYearForCurrent){
   const wrap = document.getElementById('budgetCard');
   if(!wrap) return;
   if(_budgetViewYear===null) _budgetViewYear = curYear;
   const viewYear = _budgetViewYear;
-  const spentThisYear = ST.orders.filter(o=>orderYear(o)===viewYear).reduce((s,o)=>s+n(o.cost),0);
+  const ordersThisViewYear = ST.orders.filter(o=>orderYear(o)===viewYear);
+  const spentThisYear = ordersThisViewYear.reduce((s,o)=>s+n(o.cost),0);
+  const spentService = ordersThisViewYear.filter(o=>orderSection(o,'service')).reduce((s,o)=>s+n(o.cost),0);
+  const spentKitchen = ordersThisViewYear.filter(o=>orderSection(o,'kitchen')).reduce((s,o)=>s+n(o.cost),0);
   const budget = n(ST.budgets[viewYear]);
   const remaining = budget - spentThisYear;
   const pctUsed = budget>0 ? Math.min(100, Math.round(spentThisYear/budget*100)) : 0;
@@ -3488,6 +3503,8 @@ function renderBudgetCard(curYear, spentThisYearForCurrent){
       <div class="kcard" style="min-width:140px"><div class="klbl">Ξοδεύτηκαν ${viewYear}</div><div class="kval i">${fe(spentThisYear)}</div><div class="ksub">${pctUsed}% του προϋπολογισμού</div></div>
       <div class="kcard" style="min-width:140px"><div class="klbl">Υπόλοιπο ${viewYear}</div><div class="kval ${remaining<0?'r':'g'}">${fe(remaining)}</div><div class="ksub">${remaining<0?'υπέρβαση προϋπολογισμού':'διαθέσιμο'}</div></div>
       ` : ''}
+      <div class="kcard" style="min-width:140px"><div class="klbl">Ξοδεύτηκαν ${viewYear} — Σέρβις</div><div class="kval i">${fe(spentService)}</div><div class="ksub">μόνο outlets σέρβις</div></div>
+      <div class="kcard" style="min-width:140px"><div class="klbl">Ξοδεύτηκαν ${viewYear} — Κουζίνα</div><div class="kval i">${fe(spentKitchen)}</div><div class="ksub">μόνο outlets κουζίνας</div></div>
     </div>
     ${budget>0 ? `<div class="pbar" style="height:8px;margin-bottom:16px"><div class="pf" style="width:${pctUsed}%;background:${pctUsed<70?'var(--otxt)':pctUsed<100?'var(--wtxt)':'var(--rtxt)'}"></div></div>` : ''}
     <div style="font-size:11px;font-weight:600;color:var(--txt2);margin-bottom:8px">ΣΥΓΚΡΙΣΗ ΕΤΩΝ</div>
