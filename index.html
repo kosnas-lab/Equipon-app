@@ -6492,13 +6492,21 @@ function editOrder(id){
   const newPriceStr = prompt(`Τιμή μονάδας € (τρέχουσα: ${n(o.price).toFixed(2)}):`, n(o.price).toFixed(2));
   if(newPriceStr===null) return;
   const newPrice = parseFloat(newPriceStr)||n(o.price);
+  // Orders auto-tag their season from the date they were placed (e.g. Γραφική Ύλη/PM orders
+  // always do; equipment/linen batches default to it too unless a season was explicitly picked
+  // at creation) — this lets a specific order be moved to a different season's budget afterward,
+  // e.g. one placed in an outgoing season but meant for the next one.
+  const newSeasonStr = prompt(`Σεζόν παραγγελίας, για τον προϋπολογισμό (τρέχουσα: ${orderYear(o)}):`, orderYear(o));
+  if(newSeasonStr===null) return;
+  const newSeason = parseInt(newSeasonStr) || orderYear(o);
   o.ordQty = newQty;
   o.price = newPrice;
   o.cost = newQty * newPrice;
+  o.seasonYear = newSeason;
   if(n(o.recQty||0)>=newQty) o.status='Received';
   else if(n(o.recQty||0)>0) o.status='Partial';
   else o.status='Ordered';
-  sch(); toast(`${o.id} ενημερώθηκε: ${newQty} τεμ. × €${newPrice.toFixed(2)} ✓`); rPO(); badges();
+  sch(); toast(`${o.id} ενημερώθηκε: ${newQty} τεμ. × €${newPrice.toFixed(2)} — σεζόν ${newSeason} ✓`); rPO(); badges();
 }
 
 function cancelOrder(id){
