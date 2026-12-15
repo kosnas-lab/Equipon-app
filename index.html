@@ -795,6 +795,7 @@ tr.totals-row td{font-weight:700;background:var(--bg2);border-top:2px solid var(
         <option value="">Σέρβις &amp; Κουζίνα</option>
         <option value="service">Μόνο Σέρβις (Outlets)</option>
         <option value="kitchen">Μόνο Κουζίνα</option>
+        <option value="beach">Μόνο Beach Experience</option>
       </select>
       <select id="invFlt" onchange="rInv()">
         <option value="">Όλα</option><option value="par">Κάτω από Par</option><option value="ok">OK</option>
@@ -4396,19 +4397,10 @@ function rInv(){
     if(q && !fuzzyMatch(i.id,q) && !fuzzyMatch(i.desc,q) && !fuzzyMatch(i.supplier,q) && !fuzzyMatch(i.alias,q) && !fuzzyMatch(i.invoiceName,q) && !fuzzyMatch(i.supplierCode,q)) return false;
     if(cat && i.cat!==cat) return false;
     if(outF && !itemOutlets(i).includes(outF)) return false;
-    if(sectionFlt){
-      const outs = itemOutlets(i);
-      const kitchens = OUTLET_GROUPS.KITCHENS || [];
-      // Unassigned items (outs.length===0) are the existing app-wide "applies everywhere"
-      // convention — they stay visible under both Σέρβις and Κουζίνα, same as every other
-      // outlet-scoped view (Counts, Requests, etc.) already treats them.
-      if(outs.length>0){
-        const inKitchen = outs.some(o=>kitchens.includes(o));
-        const inService = outs.some(o=>!kitchens.includes(o));
-        if(sectionFlt==='kitchen' && !inKitchen) return false;
-        if(sectionFlt==='service' && !inService) return false;
-      }
-    }
+    // Unassigned items ("applies everywhere") stay visible under every section, same as every
+    // other outlet-scoped view (Counts, Requests, etc.) already treats them — itemMatchesDept()
+    // (shared with the procurement screens' department filter) already encodes that.
+    if(sectionFlt && !itemMatchesDept(i, sectionFlt)) return false;
     if(mealFlt && i.mealPeriod!==mealFlt) return false;
     const t=totalStock(i.id);
     if(flt==='par' && !(i.par>0&&t<i.par)) return false;
@@ -5723,16 +5715,18 @@ function rPOOverview(){
   document.getElementById('poOverviewCnt').textContent = `${items.length} κωδικοί`;
 }
 
-// Shared by the "Νέα Παραγγελία" item list and (via orderMatchesDept, for existing orders) the
-// Pending Orders screen — "" (Εξοπλισμός/Όλα) keeps the original equipment-only scope; Λινά and
-// Γραφική Ύλη still have their own dedicated order-entry tabs too, this is just an additional,
-// more consolidated way to place an order for them without switching tabs.
+// Shared by the Inventory Σέρβις/Κουζίνα/Beach Experience section filter and the "Νέα
+// Παραγγελία"/Pending Orders department filter (via orderMatchesDept, for existing orders) —
+// "" (Εξοπλισμός/Όλα) keeps the original equipment-only scope; Λινά and Γραφική Ύλη still have
+// their own dedicated order-entry tabs too, this is just an additional, more consolidated way
+// to place an order for them without switching tabs.
 function itemMatchesDept(it, dept){
   if(dept==='linen') return !!it.isLinen;
   if(dept==='pm') return !!it.isPM;
   if(dept==='beach') return !it.isLinen && !it.isPM && itemOutlets(it).includes(BEACH_EXPERIENCE_OUTLET);
   if(it.isLinen || it.isPM) return false;
   if(!dept) return true;
+  if(itemOutlets(it).includes(BEACH_EXPERIENCE_OUTLET)) return false; // Beach Experience has its own filter/budget — never also Σέρβις or Κουζίνα
   const outs = itemOutlets(it);
   const kitchens = OUTLET_GROUPS.KITCHENS || [];
   if(!outs.length) return true;
