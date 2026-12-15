@@ -3470,9 +3470,12 @@ let _budgetViewYear = null;
 // so its orders) counts as Κουζίνα if assigned to any kitchen outlet, Σέρβις if assigned to any
 // non-kitchen outlet — both, for an item assigned to outlets on each side, same as that filter
 // treats it as matching both. An unassigned item ("applies everywhere") counts as both too, so
-// these two totals can each include it and needn't add up to the overall spent total.
+// these two totals can each include it and needn't add up to the overall spent total. Λινά/
+// Γραφική Ύλη/Beach Experience are excluded outright — they're their own budget categories
+// below and must never bleed into the Σέρβις/Κουζίνα totals here.
 function orderSection(o, section){
   const it = ST.items.find(i=>i.id===o.itemId); if(!it) return false;
+  if(it.isLinen || it.isPM || itemOutlets(it).includes(BEACH_EXPERIENCE_OUTLET)) return false;
   const outs = itemOutlets(it);
   const kitchens = OUTLET_GROUPS.KITCHENS || [];
   if(!outs.length) return true;
