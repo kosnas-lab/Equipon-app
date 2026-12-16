@@ -589,7 +589,7 @@ tr.totals-row td{font-weight:700;background:var(--bg2);border-top:2px solid var(
     <div class="ni" id="niOutStaff" onclick="go('outlets',this);document.getElementById('outGroup').value='STAFF';rOuts()" onmouseenter="showFlyout('STAFF',this)" onmouseleave="scheduleFlyoutClose()" style="padding:7px 14px 7px 30px;font-size:12px"><i class="ti ti-users" style="font-size:14px"></i><span id="navGroupCountSTAFF">Staff (1)</span><i class="ti ti-chevron-right" style="font-size:11px;margin-left:auto;opacity:0.5"></i></div>
     <div class="ni" id="niOutOther" onclick="go('outlets',this);document.getElementById('outGroup').value='OTHER';rOuts()" onmouseenter="showFlyout('OTHER',this)" onmouseleave="scheduleFlyoutClose()" style="padding:7px 14px 7px 30px;font-size:12px"><i class="ti ti-home" style="font-size:14px"></i><span id="navGroupCountOTHER">Other (2)</span><i class="ti ti-chevron-right" style="font-size:11px;margin-left:auto;opacity:0.5"></i></div>
     <div class="ni" id="niKitchensGeneral" onclick="goToKitchensGeneral(this)" onmouseenter="showFlyout('KITCHENS',this)" onmouseleave="scheduleFlyoutClose()" style="padding:7px 14px 7px 30px;font-size:12px"><i class="ti ti-chef-hat" style="font-size:14px"></i><span id="navGroupCountKITCHENS">Κουζίνες (8)</span><i class="ti ti-chevron-right" style="font-size:11px;margin-left:auto;opacity:0.5"></i></div>
-    <div class="ni" id="niOutBeach" onclick="go('outlets',this);document.getElementById('outGroup').value='BEACH';rOuts()" onmouseenter="showFlyout('BEACH',this)" onmouseleave="scheduleFlyoutClose()" style="padding:7px 14px 7px 30px;font-size:12px"><i class="ti ti-umbrella" style="font-size:14px"></i><span id="navGroupCountBEACH">Beach Experience (1)</span><i class="ti ti-chevron-right" style="font-size:11px;margin-left:auto;opacity:0.5"></i></div>
+    <div class="ni" id="niOutBeach" onclick="go('outlets',this);document.getElementById('outGroup').value='BEACH';rOuts()" onmouseenter="showFlyout('BEACH',this)" onmouseleave="scheduleFlyoutClose()" style="padding:7px 14px 7px 30px;font-size:12px"><i class="ti ti-umbrella" style="font-size:14px"></i><span id="navGroupCountBEACH">Beach Experience (8)</span><i class="ti ti-chevron-right" style="font-size:11px;margin-left:auto;opacity:0.5"></i></div>
     <!-- Outlet manager specific sub-links -->
     <div class="ni" id="niMyOutlet" onclick="goMyOutlet(this)" style="display:none;padding:7px 14px 7px 30px;font-size:12px"><i class="ti ti-tools-kitchen" style="font-size:14px"></i><span></span></div>
     <div class="ni" id="niStaffRest" onclick="goStaffRest(this)" style="display:none;padding:7px 14px 7px 30px;font-size:12px"><i class="ti ti-users" style="font-size:14px"></i><span>Staff Restaurant</span></div>
@@ -1134,6 +1134,10 @@ tr.totals-row td{font-weight:700;background:var(--bg2);border-top:2px solid var(
       </optgroup>
       <optgroup label="── BEACH ──">
         <option>Beach Experience</option>
+        <option>Main Pool — Beach Experience</option><option>Beach Pool — Beach Experience</option>
+        <option>Main Beach — Beach Experience</option><option>Deluxe Beach — Beach Experience</option>
+        <option>Adults Pool — Beach Experience</option><option>Deluxe Pool — Beach Experience</option>
+        <option>Spare — Beach Experience</option>
       </optgroup>
     </select>
     <select id="outGroup" onchange="rOuts()">
@@ -1142,7 +1146,7 @@ tr.totals-row td{font-weight:700;background:var(--bg2);border-top:2px solid var(
       <option value="RESTAURANTS" id="outGroupOptRESTAURANTS">Restaurants (8)</option>
       <option value="STAFF" id="outGroupOptSTAFF">Staff (1)</option>
       <option value="OTHER" id="outGroupOptOTHER">Other (2)</option>
-      <option value="BEACH" id="outGroupOptBEACH">Beach Experience (1)</option>
+      <option value="BEACH" id="outGroupOptBEACH">Beach Experience (8)</option>
     </select>
     <select id="outCatF" onchange="rOuts()" style="height:36px;font-size:13px;padding:0 11px;border:1px solid var(--bdr2);border-radius:var(--r);background:var(--bg);color:var(--txt)">
       <option value="">Όλες οι κατηγορίες</option>
@@ -2418,7 +2422,14 @@ const DEF_OUTLETS = [
   // "Anaya" the restaurant and "Anaya — Κουζίνα" the kitchen; an item can be assigned to both).
   'Provence — Κουζίνα','Flavors — Κουζίνα','Oliva — Κουζίνα','Fresco — Κουζίνα',
   'Kos — Κουζίνα','Anaya — Κουζίνα','Seasons — Κουζίνα','Ouzo — Κουζίνα',
-  'Beach Experience'
+  'Beach Experience',
+  // Beach Experience sub-locations — some share a name with an existing Bars outlet (e.g.
+  // "Main Pool") but are tracked as fully separate outlets, suffixed the same way Kitchens are,
+  // so equipment charged to the pool bar there never mixes with sun-loungers etc. charged to
+  // Beach Experience at that same spot.
+  'Main Pool — Beach Experience','Beach Pool — Beach Experience','Main Beach — Beach Experience',
+  'Deluxe Beach — Beach Experience','Adults Pool — Beach Experience','Deluxe Pool — Beach Experience',
+  'Spare — Beach Experience'
 ];
 const DEF_OUTLET_GROUPS = {
   'BARS': ['Main Lobby','Lagoon','Theater','Night Club','Main Pool','Beach Pool','Beach Bar','Deluxe Lobby','Deluxe Beach','Deluxe Pool'],
@@ -2426,7 +2437,7 @@ const DEF_OUTLET_GROUPS = {
   'STAFF': ['Staff Restaurant'],
   'OTHER': ['Room Service','Mini Bar'],
   'KITCHENS': ['Provence — Κουζίνα','Flavors — Κουζίνα','Oliva — Κουζίνα','Fresco — Κουζίνα','Kos — Κουζίνα','Anaya — Κουζίνα','Seasons — Κουζίνα','Ouzo — Κουζίνα'],
-  'BEACH': ['Beach Experience']
+  'BEACH': ['Beach Experience','Main Pool — Beach Experience','Beach Pool — Beach Experience','Main Beach — Beach Experience','Deluxe Beach — Beach Experience','Adults Pool — Beach Experience','Deluxe Pool — Beach Experience','Spare — Beach Experience']
 };
 const OUTLET_GROUP_NAMES = Object.keys(DEF_OUTLET_GROUPS); // fixed group buckets (BARS/RESTAURANTS/STAFF/OTHER)
 // OUTLET_GROUPS is rebuilt from ST.outlets + ST.outletGroupAssignment (see rebuildOutletGroups) so
