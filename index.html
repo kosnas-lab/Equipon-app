@@ -609,6 +609,7 @@ tr.totals-row td{font-weight:700;background:var(--bg2);border-top:2px solid var(
     <div class="ni" id="niLoaner" onclick="go('loaner',this)"><i class="ti ti-truck-delivery"></i><span>Χρησιδάνεια</span><span id="bdgLoaner" class="req-badge" style="display:none"></span></div>
     <div class="ni" id="niLinens" onclick="go('linens',this)"><i class="ti ti-wash"></i><span>Λινά Bar/Εστιατορίων</span></div>
     <div class="ni" id="niPM" onclick="go('pm',this)"><i class="ti ti-notes"></i><span>Γραφική Ύλη</span></div>
+    <div class="ni" id="niFarmacy" onclick="go('farmacy',this)"><i class="ti ti-first-aid-kit"></i><span>Farmacy</span></div>
     <div class="ns" id="nsSystem">Σύστημα</div>
     <div class="ni" id="niSettings" onclick="go('settings',this)"><i class="ti ti-settings"></i><span>Ρυθμίσεις</span></div>
   </nav>
@@ -1388,6 +1389,93 @@ tr.totals-row td{font-weight:700;background:var(--bg2);border-top:2px solid var(
 </div>
 </div>
 
+<!-- FARMACY -->
+<div id="sc-farmacy" class="sc">
+  <div style="display:flex;gap:6px;margin-bottom:12px">
+    <button class="btn bi" id="farmTabList" onclick="switchFarmTab('list')"><i class="ti ti-list"></i>Κατάλογος</button>
+    <button class="btn" id="farmTabOrders" onclick="switchFarmTab('orders')"><i class="ti ti-shopping-cart"></i>Παραγγελίες</button>
+  </div>
+  <div id="farmTabContent-list">
+    <div class="srow">
+      <input type="text" id="farmQ" placeholder="🔍  Κωδικός, περιγραφή, προμηθευτής..." oninput="rFarmacy()">
+      <select id="farmOutFlt" onchange="rFarmacy()"><option value="">Όλα τα Outlets</option></select>
+      <button class="btn bi" onclick="openAddFarmacy()"><i class="ti ti-plus"></i>Νέος Κωδικός</button>
+    </div>
+    <div class="card">
+      <div class="stitle"><span><i class="ti ti-first-aid-kit"></i>Σύνοψη Farmacy</span></div>
+      <div class="kgrid" id="farmKpis" style="margin-bottom:0"></div>
+    </div>
+    <div class="card"><div class="tw">
+      <table><thead><tr>
+        <th class="num" style="width:36px">#</th>
+        <th style="width:46px">Φωτο</th>
+        <th>Κωδικός</th><th>Περιγραφή</th><th>Προμηθευτής</th>
+        <th class="num">Τιμή €</th>
+        <th class="num">Αποθήκη</th>
+        <th>Outlets <span style="font-weight:400;text-transform:none;color:var(--txt2)">(κλικ για διόρθωση)</span></th>
+        <th class="num">Σύνολο Ξενοδοχείου</th>
+        <th class="num" style="width:80px">Par Stock</th>
+        <th style="width:105px">Ενέργειες</th>
+      </tr></thead><tbody id="farmTbl"></tbody></table>
+    </div><div id="farmCnt" style="padding:7px 0;font-size:11.5px;color:var(--txt2)"></div></div>
+  </div>
+  <div id="farmTabContent-orders" style="display:none">
+    <div class="card" style="margin-bottom:14px">
+      <div class="stitle"><span><i class="ti ti-plus"></i>Νέα Παραγγελία Farmacy</span></div>
+      <div class="srow" style="margin-bottom:8px">
+        <input type="text" id="farmPoItemQ" placeholder="🔍  Κωδικός, περιγραφή..." oninput="rPOFarmItemList()">
+      </div>
+      <div class="tw"><table><thead><tr>
+        <th style="width:46px">Φωτο</th><th>Κωδικός</th><th>Περιγραφή</th><th>Outlet</th>
+        <th class="num">Αποθήκη</th><th class="num">Στα Outlets</th><th class="num">Σύνολο</th><th class="num">Par Stock</th>
+        <th style="width:90px">Ποσότητα</th><th style="width:100px">Τιμή €</th><th class="num">Γραμμή €</th>
+      </tr></thead><tbody id="farmPoItemListTbl"></tbody></table></div>
+      <div class="fr" style="grid-template-columns:1fr 1fr 1fr;gap:11px;margin-top:12px">
+        <div class="fg"><label class="fl">Προμηθευτής</label><input class="fi" type="text" id="farmPoBatchSup" placeholder="π.χ. Φαρμακείο ΑΒΓ"></div>
+        <div class="fg"><label class="fl">Αναμενόμενη Ημ/νία</label><input class="fi" type="date" id="farmPoBatchDate"></div>
+        <div class="fg" style="display:flex;align-items:flex-end;gap:8px">
+          <span id="farmPoSelCount" style="font-size:12px;color:var(--txt2)">Επιλέξτε ποσότητες παραπάνω</span>
+        </div>
+      </div>
+      <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:10px;align-items:center">
+        <span id="farmPoGrandTotalRow" style="display:none;font-size:13px;color:var(--txt2)">Σύνολο Παραγγελίας: <b id="farmPoGrandTotal" style="color:var(--itxt)">€0.00</b></span>
+        <button class="btn" onclick="clearPoFarmQtys()"><i class="ti ti-eraser"></i>Καθαρισμός</button>
+        <button class="btn bi" onclick="submitFarmBatchPO()"><i class="ti ti-send"></i>Υποβολή Παραγγελίας</button>
+      </div>
+    </div>
+    <div class="card" style="margin-bottom:14px">
+      <div class="stitle"><span><i class="ti ti-clock"></i>Σε Εκκρεμότητα</span></div>
+      <div class="tw"><table><thead><tr>
+        <th>PO#</th><th style="width:44px">Φωτο</th><th>Κωδικός</th><th>Περιγραφή</th><th>Outlet</th><th>Προμηθευτής</th>
+        <th class="num">Παρ.</th><th class="num">Παραλ.</th><th class="num">Εκκρεμεί</th>
+        <th style="width:90px">Τιμή €</th><th class="num">Κόστος €</th>
+        <th style="width:110px">Ημ/νία</th><th style="width:110px">Παράδοση</th><th>Status</th><th style="width:100px">Ενέργειες</th>
+      </tr></thead><tbody id="farmPoPendingTbl"></tbody></table></div>
+    </div>
+    <div class="card">
+      <div class="stitle"><span><i class="ti ti-package-import"></i>Παραλήφθηκαν</span></div>
+      <div class="tw"><table><thead><tr>
+        <th>PO#</th><th style="width:44px">Φωτο</th><th>Κωδικός</th><th>Περιγραφή</th><th>Outlet</th><th>Προμηθευτής</th>
+        <th class="num">Ποσότητα</th><th class="num">Κόστος €</th><th>Ημ/νία</th><th>Status</th>
+      </tr></thead><tbody id="farmPoReceivedTbl"></tbody></table></div>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL: CHARGE FARMACY TO OUTLET -->
+<div class="mov" id="farmChargeModal">
+<div class="modal" style="max-width:440px">
+  <div class="mhdr"><h2><i class="ti ti-truck-delivery" style="margin-right:7px"></i>Χρέωση Farmacy σε Outlet</h2><button class="btn bsm" onclick="cm('farmChargeModal')"><i class="ti ti-x"></i></button></div>
+  <div class="stk-info" id="farmChargeInfo">—</div>
+  <div class="fg"><label class="fl">Outlet</label><select class="fi" id="farmChargeOutlet"></select></div>
+  <div class="fg"><label class="fl">Ποσότητα</label><input class="fi" type="number" id="farmChargeQty" value="1" min="1"></div>
+  <div style="display:flex;gap:8px;justify-content:flex-end">
+    <button class="btn" onclick="cm('farmChargeModal')">Άκυρο</button>
+    <button class="btn bi" onclick="doFarmCharge()"><i class="ti ti-check"></i>Χρέωση σε Outlet</button>
+  </div>
+</div>
+</div>
+
 <!-- LOANER HISTORY MODAL -->
 <div id="loanerHistoryModal" class="mov" onclick="if(event.target===this)cm('loanerHistoryModal')">
   <div class="modal" style="max-width:760px;width:95%">
@@ -1531,6 +1619,7 @@ tr.totals-row td{font-weight:700;background:var(--bg2);border-top:2px solid var(
           <option value="linen">Μόνο Λινά</option>
           <option value="pm">Μόνο Γραφική Ύλη</option>
           <option value="beach">Μόνο Beach Experience</option>
+          <option value="farmacy">Μόνο Farmacy</option>
         </select>
         <select id="poOverviewStatusFlt" onchange="rPOOverview()" style="height:36px;font-size:13px;padding:0 10px;border:1px solid var(--bdr2);border-radius:var(--r)">
           <option value="">Όλα τα status</option>
@@ -1578,6 +1667,7 @@ tr.totals-row td{font-weight:700;background:var(--bg2);border-top:2px solid var(
           <option value="linen">Μόνο Λινά</option>
           <option value="pm">Μόνο Γραφική Ύλη</option>
           <option value="beach">Μόνο Beach Experience</option>
+          <option value="farmacy">Μόνο Farmacy</option>
         </select>
         <select id="poItemCat" onchange="rPOItemList()"><option value="">Όλες κατηγορίες</option></select>
         <select id="poStatusFlt" onchange="rPOItemList()" style="height:36px;font-size:13px;padding:0 10px;border:1px solid var(--bdr2);border-radius:var(--r)">
@@ -1662,6 +1752,7 @@ tr.totals-row td{font-weight:700;background:var(--bg2);border-top:2px solid var(
           <option value="linen">Μόνο Λινά</option>
           <option value="pm">Μόνο Γραφική Ύλη</option>
           <option value="beach">Μόνο Beach Experience</option>
+          <option value="farmacy">Μόνο Farmacy</option>
         </select>
       </div>
       <div class="tw"><table><thead><tr>
@@ -2465,7 +2556,7 @@ function updateOutletGroupCounts(){
     if(optEl) optEl.textContent = label;
   });
 }
-const DEF_CATS = ['CUTLERY','GLASS','PORCELAIN','PORCELAIN COFFEE-TEA','PC GLASS','BAR EQUIPMENT','GENERAL EQUIPMENT','MELAMINE','LINEN','PRINTED MATERIALS','OTHER'];
+const DEF_CATS = ['CUTLERY','GLASS','PORCELAIN','PORCELAIN COFFEE-TEA','PC GLASS','BAR EQUIPMENT','GENERAL EQUIPMENT','MELAMINE','LINEN','PRINTED MATERIALS','FARMACY','OTHER'];
 const DEF_LOANER_CATS = ['Ψυγείο','Ψύκτης νερού','Κάνουλα μπύρας','Postmix','Coffee machine','Freezer','Γρανιτομηχανή','Άλλο'];
 // Estimated daily covers per outlet (midpoint of ranges provided by F&B Manager) — used to compute
 // a fair "damage per 1000 covers" rate, since much breakage happens during dishwashing/handling
@@ -2874,6 +2965,8 @@ function applyRoleUI(){
   if(niLinens) niLinens.style.display = fb ? 'flex' : 'none';
   const niPM = document.getElementById('niPM');
   if(niPM) niPM.style.display = fb ? 'flex' : 'none';
+  const niFarmacy = document.getElementById('niFarmacy');
+  if(niFarmacy) niFarmacy.style.display = fb ? 'flex' : 'none';
   const niPriceAnalysis = document.getElementById('niPriceAnalysis');
   if(niPriceAnalysis) niPriceAnalysis.style.display = fb ? 'flex' : 'none';
   const niOrderHistory = document.getElementById('niOrderHistory');
@@ -3326,7 +3419,7 @@ function savePhUsage(){
 // ══════════════════════════════════════════════════════
 function go(id, el){
   // Block edit-only screens for outlet managers
-  const fbOnly = ['movlog','damages','settings','yearhist','invoices','inventory','priceanalysis','warehouse','whcount','procurement','counthistory','orderhistory','reqhistory','linens','pm'];
+  const fbOnly = ['movlog','damages','settings','yearhist','invoices','inventory','priceanalysis','warehouse','whcount','procurement','counthistory','orderhistory','reqhistory','linens','pm','farmacy'];
   if(isOutlet() && fbOnly.includes(id)){ toast('Δεν έχετε πρόσβαση','warn'); return; }
   document.querySelectorAll('.sc').forEach(s=>s.classList.remove('on'));
   document.querySelectorAll('.ni').forEach(n=>n.classList.remove('active'));
@@ -3334,10 +3427,10 @@ function go(id, el){
   if(el) el.classList.add('active');
   const T={dashboard:'Dashboard',inventory:'Inventory — Κεντρικός κατάλογος',movlog:'Movement Log',
             warehouse:'Αποθήκη',outlets:'Outlets',kitchens:'Κουζίνες',damages:'Φθορές',procurement:'Παραγγελίες',
-            requests:'Requests Εξοπλισμού',reqhistory:'Ιστορικό Requests',counts:'Απογραφές',counthistory:'Ιστορικό Απογραφών',orderhistory:'Ιστορικό Παραγγελιών',loaner:'Χρησιδάνεια',linens:'Λινά Bar/Εστιατορίων',pm:'Γραφική Ύλη',priceanalysis:'Ανάλυση Τιμών',dmganalysis:'Ανάλυση Φθορών',yearhist:'Ιστορικό Ετών',invoices:'Τιμολόγια',settings:'Ρυθμίσεις',whcount:'Απογραφή Αποθήκης'};
+            requests:'Requests Εξοπλισμού',reqhistory:'Ιστορικό Requests',counts:'Απογραφές',counthistory:'Ιστορικό Απογραφών',orderhistory:'Ιστορικό Παραγγελιών',loaner:'Χρησιδάνεια',linens:'Λινά Bar/Εστιατορίων',pm:'Γραφική Ύλη',farmacy:'Farmacy',priceanalysis:'Ανάλυση Τιμών',dmganalysis:'Ανάλυση Φθορών',yearhist:'Ιστορικό Ετών',invoices:'Τιμολόγια',settings:'Ρυθμίσεις',whcount:'Απογραφή Αποθήκης'};
   document.getElementById('pgTitle').textContent = T[id]||id;
   const R={dashboard:rDash,inventory:rInv,movlog:rMov,warehouse:rWH,whcount:rWhCount,
-            outlets:rOuts,kitchens:rKitchens,damages:rDmg,procurement:rPO,requests:rReq,reqhistory:rReqHistory,counts:rCountsScreen,counthistory:rCountHistory,orderhistory:rOrderHistory,loaner:rLoaner,linens:rLinens,pm:rPM,priceanalysis:rPriceAnalysis,dmganalysis:rDmgAnalysis,yearhist:rYearHist,invoices:rInvoices,settings:rSettings};
+            outlets:rOuts,kitchens:rKitchens,damages:rDmg,procurement:rPO,requests:rReq,reqhistory:rReqHistory,counts:rCountsScreen,counthistory:rCountHistory,orderhistory:rOrderHistory,loaner:rLoaner,linens:rLinens,pm:rPM,farmacy:rFarmacy,priceanalysis:rPriceAnalysis,dmganalysis:rDmgAnalysis,yearhist:rYearHist,invoices:rInvoices,settings:rSettings};
   R[id]?.();
 }
 
@@ -3359,12 +3452,12 @@ function refreshCurrent(){
   const id = document.querySelector('.sc.on')?.id?.replace('sc-','');
   if(id==='counts'){ (_curCountPeriod ? rCount : rCountsScreen)(); return; }
   const R={dashboard:rDash,inventory:rInv,movlog:rMov,warehouse:rWH,whcount:rWhCount,
-            outlets:rOuts,kitchens:rKitchens,damages:rDmg,procurement:rPO,requests:rReq,reqhistory:rReqHistory,counthistory:rCountHistory,orderhistory:rOrderHistory,loaner:rLoaner,linens:rLinens,pm:rPM,priceanalysis:rPriceAnalysis,dmganalysis:rDmgAnalysis,yearhist:rYearHist,invoices:rInvoices};
+            outlets:rOuts,kitchens:rKitchens,damages:rDmg,procurement:rPO,requests:rReq,reqhistory:rReqHistory,counthistory:rCountHistory,orderhistory:rOrderHistory,loaner:rLoaner,linens:rLinens,pm:rPM,farmacy:rFarmacy,priceanalysis:rPriceAnalysis,dmganalysis:rDmgAnalysis,yearhist:rYearHist,invoices:rInvoices};
   R[id]?.();
 }
 
 function badges(){
-  const par = ST.items.filter(i=>!i.isLinen && !i.isPM && i.par>0 && totalStock(i.id)<i.par && !hasActiveOrder(i.id)).length;
+  const par = ST.items.filter(i=>!i.isLinen && !i.isPM && !i.isFarmacy && i.par>0 && totalStock(i.id)<i.par && !hasActiveOrder(i.id)).length;
   const b = document.getElementById('bdgPar');
   b.textContent=par||''; b.style.display=par?'':'none';
 
@@ -3401,7 +3494,7 @@ function rDashOutlet(){
   let equipVal = 0, equipQty = 0;
   myOutlets.forEach(o=>{
     ST.items.forEach(i=>{
-      if(i.isLinen || i.isPM) return;
+      if(i.isLinen || i.isPM || i.isFarmacy) return;
       const q = outletQty(i.id, o);
       equipQty += q; equipVal += q * n(i.price);
     });
@@ -3416,7 +3509,7 @@ function rDashOutlet(){
 
   // Deficits/surpluses from approved count adjustments for their outlet(s)
   // (linen adjustments excluded — this KPI is scoped to equipment value only)
-  const countAdjustments = ST.movements.filter(m=>m.type==='Adjustment' && (m.note||'').startsWith('Απογραφή ') && !ST.items.find(i=>i.id===m.itemId)?.isLinen && !ST.items.find(i=>i.id===m.itemId)?.isPM);
+  const countAdjustments = ST.movements.filter(m=>m.type==='Adjustment' && (m.note||'').startsWith('Απογραφή ') && !ST.items.find(i=>i.id===m.itemId)?.isLinen && !ST.items.find(i=>i.id===m.itemId)?.isPM && !ST.items.find(i=>i.id===m.itemId)?.isFarmacy);
   let deficitQty=0, deficitVal=0, surplusQty=0, surplusVal=0;
   countAdjustments.forEach(m=>{
     if(myOutlets.includes(m.from) && !myOutlets.includes(m.to)){
@@ -3494,7 +3587,7 @@ let _budgetViewYear = null;
 // below and must never bleed into the Σέρβις/Κουζίνα totals here.
 function orderSection(o, section){
   const it = ST.items.find(i=>i.id===o.itemId); if(!it) return false;
-  if(it.isLinen || it.isPM || itemOutlets(it).includes(BEACH_EXPERIENCE_OUTLET)) return false;
+  if(it.isLinen || it.isPM || it.isFarmacy || itemOutlets(it).includes(BEACH_EXPERIENCE_OUTLET)) return false;
   const outs = itemOutlets(it);
   const kitchens = OUTLET_GROUPS.KITCHENS || [];
   if(!outs.length) return true;
@@ -3512,7 +3605,8 @@ function categoryOrdersSpent(category, year){
     const it = ST.items.find(i=>i.id===o.itemId); if(!it) return false;
     if(category==='linen') return !!it.isLinen;
     if(category==='pm') return !!it.isPM;
-    if(category==='beach') return !it.isLinen && !it.isPM && itemOutlets(it).includes(BEACH_EXPERIENCE_OUTLET);
+    if(category==='farmacy') return !!it.isFarmacy;
+    if(category==='beach') return !it.isLinen && !it.isPM && !it.isFarmacy && itemOutlets(it).includes(BEACH_EXPERIENCE_OUTLET);
     return false;
   }).reduce((s,o)=>s+n(o.cost),0);
 }
@@ -3559,16 +3653,19 @@ function renderBudgetCard(curYear, spentThisYearForCurrent){
   const linenSpent = categoryOrdersSpent('linen', viewYear);
   const pmSpent = categoryOrdersSpent('pm', viewYear);
   const beachSpent = categoryOrdersSpent('beach', viewYear);
-  const mainSpent = spentThisYear - linenSpent - pmSpent - beachSpent;
+  const farmacySpent = categoryOrdersSpent('farmacy', viewYear);
+  const mainSpent = spentThisYear - linenSpent - pmSpent - beachSpent - farmacySpent;
   const linenBudget = n(ST.categoryBudgets.linen && ST.categoryBudgets.linen[viewYear]);
   const pmBudget = n(ST.categoryBudgets.pm && ST.categoryBudgets.pm[viewYear]);
   const beachBudget = n(ST.categoryBudgets.beach && ST.categoryBudgets.beach[viewYear]);
-  const grandBudget = budget + linenBudget + pmBudget + beachBudget;
+  const farmacyBudget = n(ST.categoryBudgets.farmacy && ST.categoryBudgets.farmacy[viewYear]);
+  const grandBudget = budget + linenBudget + pmBudget + beachBudget + farmacyBudget;
   const grandRemaining = grandBudget - spentThisYear;
   const categoryRowsHtml = categoryBudgetRow('Σέρβις &amp; Κουζίνα', 'main', budget, mainSpent, viewYear, false)
     + categoryBudgetRow('Λινά', 'linen', linenBudget, linenSpent, viewYear, true)
     + categoryBudgetRow('Γραφική Ύλη', 'pm', pmBudget, pmSpent, viewYear, true)
-    + categoryBudgetRow('Beach Experience', 'beach', beachBudget, beachSpent, viewYear, true);
+    + categoryBudgetRow('Beach Experience', 'beach', beachBudget, beachSpent, viewYear, true)
+    + categoryBudgetRow('Farmacy', 'farmacy', farmacyBudget, farmacySpent, viewYear, true);
 
   // Year selector options: a reasonable range around current year, plus any years that already have a budget or orders
   const orderYears = new Set(ST.orders.map(o=>orderYear(o)).filter(Boolean));
@@ -3707,7 +3804,7 @@ function renderOutletValueDamageTable(curYear){
   // its own equipment. Feeding this into the "needs attention" rate below means a bar/
   // restaurant with real shortfalls still surfaces even before anything is logged as Φθορά.
   const deficitByOutlet = {};
-  ST.movements.filter(m=>m.type==='Adjustment' && (m.note||'').startsWith('Απογραφή ') && m.from && m.from!=='Adjustment' && !ST.items.find(i=>i.id===m.itemId)?.isLinen && !ST.items.find(i=>i.id===m.itemId)?.isPM).forEach(m=>{
+  ST.movements.filter(m=>m.type==='Adjustment' && (m.note||'').startsWith('Απογραφή ') && m.from && m.from!=='Adjustment' && !ST.items.find(i=>i.id===m.itemId)?.isLinen && !ST.items.find(i=>i.id===m.itemId)?.isPM && !ST.items.find(i=>i.id===m.itemId)?.isFarmacy).forEach(m=>{
     if(!deficitByOutlet[m.from]) deficitByOutlet[m.from] = {qty:0, val:0};
     deficitByOutlet[m.from].qty += n(m.qty);
     deficitByOutlet[m.from].val += n(m.qty)*n(m.price);
@@ -3729,7 +3826,7 @@ function renderOutletValueDamageTable(curYear){
       dmgCost = dmgs.reduce((s,d)=>s+n(d.cost),0);
     }
     let totalHandled = 0;
-    ST.items.forEach(i=>{ if(i.isLinen || i.isPM) return; totalHandled += outletOpenStock(i.id, outlet) + outletTotalCharged(i.id, outlet); });
+    ST.items.forEach(i=>{ if(i.isLinen || i.isPM || i.isFarmacy) return; totalHandled += outletOpenStock(i.id, outlet) + outletTotalCharged(i.id, outlet); });
     const equipRate = totalHandled>0 ? (dmgQty/totalHandled*100) : null;
     const dailyCovers = n(ST.outletCovers[outlet]);
     const coversSoFar = dailyCovers * season.elapsed;
@@ -3820,7 +3917,7 @@ function renderOutletValueDamageTable(curYear){
   const cheapestBars2 = topCheapestInGroup('BARS', 2);
   const cheapestRests2 = topCheapestInGroup('RESTAURANTS', 2);
   const surplusByOutlet = {};
-  ST.movements.filter(m=>m.type==='Adjustment' && (m.note||'').startsWith('Απογραφή ') && m.to && m.to!=='Adjustment' && !ST.items.find(i=>i.id===m.itemId)?.isLinen && !ST.items.find(i=>i.id===m.itemId)?.isPM).forEach(m=>{
+  ST.movements.filter(m=>m.type==='Adjustment' && (m.note||'').startsWith('Απογραφή ') && m.to && m.to!=='Adjustment' && !ST.items.find(i=>i.id===m.itemId)?.isLinen && !ST.items.find(i=>i.id===m.itemId)?.isPM && !ST.items.find(i=>i.id===m.itemId)?.isFarmacy).forEach(m=>{
     if(!surplusByOutlet[m.to]) surplusByOutlet[m.to] = {qty:0, val:0};
     surplusByOutlet[m.to].qty += n(m.qty);
     surplusByOutlet[m.to].val += n(m.qty)*n(m.price);
@@ -4119,12 +4216,12 @@ function rDash(){
       </button>
     </div>`;
   }
-  const whVal = ST.items.filter(i=>!i.isLinen && !i.isPM).reduce((s,i)=>s+wh(i.id)*n(i.price),0);
+  const whVal = ST.items.filter(i=>!i.isLinen && !i.isPM && !i.isFarmacy).reduce((s,i)=>s+wh(i.id)*n(i.price),0);
   const outVal = totalOutletsValue();
   const curYear = new Date().getFullYear();
   const dmgsThisYear = ST.damages.filter(d=>extractYear(d.date)===curYear);
   const dmgCost = dmgsThisYear.reduce((s,d)=>s+n(d.cost),0);
-  const belowPar = ST.items.filter(i=>!i.isLinen && !i.isPM && i.par>0 && totalStock(i.id)<i.par && !hasActiveOrder(i.id)).length;
+  const belowPar = ST.items.filter(i=>!i.isLinen && !i.isPM && !i.isFarmacy && i.par>0 && totalStock(i.id)<i.par && !hasActiveOrder(i.id)).length;
   const pending = ST.orders.filter(o=>o.status==='Ordered'||o.status==='Partial').length;
   const pendingReq = ST.requests.filter(r=>r.status==='pending').length;
   const ordersThisYear = ST.orders.filter(o=>orderYear(o)===curYear);
@@ -4135,7 +4232,7 @@ function rDash(){
     Object.values(ST.counts[p]?.submissions||{}).forEach(sub=>{ if(sub.status==='pending') pendingCounts++; });
   });
   document.getElementById('kpis').innerHTML = `
-    <div class="kcard"><div class="klbl">Κωδικοί εξοπλισμού</div><div class="kval">${fm(ST.items.filter(i=>!i.isLinen && !i.isPM).length)}</div><div class="ksub">σύνολο ενεργοί</div></div>
+    <div class="kcard"><div class="klbl">Κωδικοί εξοπλισμού</div><div class="kval">${fm(ST.items.filter(i=>!i.isLinen && !i.isPM && !i.isFarmacy).length)}</div><div class="ksub">σύνολο ενεργοί</div></div>
     <div class="kcard" style="cursor:pointer" onclick="goToBelowPar()"><div class="klbl">Κάτω από Par</div><div class="kval r">${fm(belowPar)}</div><div class="ksub">χρειάζονται παραγγελία</div></div>
     <div class="kcard" style="cursor:pointer" onclick="go('warehouse', document.getElementById('niWarehouse'))"><div class="klbl">Αξία Αποθήκης</div><div class="kval g">${fe(whVal)}</div><div class="ksub">τρέχουσα αξία</div></div>
     <div class="kcard" style="cursor:pointer" onclick="goToOutletsGeneral()"><div class="klbl">Αξία Outlets</div><div class="kval g">${fe(outVal)}</div><div class="ksub">σύνολο εξοπλισμού</div></div>
@@ -4214,7 +4311,7 @@ function padjPreview(){
   const round = document.getElementById('padjRound')?.value||'2';
   if(isNaN(pct)) return;
 
-  const items = ST.items.filter(i=>!i.isLinen && !i.isPM).filter(i=> !cat || i.cat===cat).filter(i=>n(i.price)>0);
+  const items = ST.items.filter(i=>!i.isLinen && !i.isPM && !i.isFarmacy).filter(i=> !cat || i.cat===cat).filter(i=>n(i.price)>0);
   const mult  = 1 + pct/100;
 
   const tbl = document.getElementById('padjPreviewTbl');
@@ -4260,7 +4357,7 @@ function applyPriceAdj(){
   const round = document.getElementById('padjRound')?.value||'2';
   if(isNaN(pct)){ toast('Μη έγκυρο ποσοστό','warn'); return; }
 
-  const items = ST.items.filter(i=>!i.isLinen && !i.isPM).filter(i=> !cat || i.cat===cat).filter(i=>n(i.price)>0);
+  const items = ST.items.filter(i=>!i.isLinen && !i.isPM && !i.isFarmacy).filter(i=> !cat || i.cat===cat).filter(i=>n(i.price)>0);
   if(!items.length){ toast('Δεν βρέθηκαν κωδικοί','warn'); return; }
 
   const catLabel = cat ? `κατηγορία "${cat}"` : 'όλες τις κατηγορίες';
@@ -4404,7 +4501,7 @@ function rInv(){
   const flt = document.getElementById('invFlt').value;
   const mealFlt = document.getElementById('invMealFlt')?.value || '';
   let fi = ST.items.filter(i=>{
-    if(i.isLinen || i.isPM) return false;
+    if(i.isLinen || i.isPM || i.isFarmacy) return false;
     if(q && !fuzzyMatch(i.id,q) && !fuzzyMatch(i.desc,q) && !fuzzyMatch(i.supplier,q) && !fuzzyMatch(i.alias,q) && !fuzzyMatch(i.invoiceName,q) && !fuzzyMatch(i.supplierCode,q)) return false;
     if(cat && i.cat!==cat) return false;
     if(outF && !itemOutlets(i).includes(outF)) return false;
@@ -4716,18 +4813,18 @@ function rWH(){
   const iss=id=>ST.movements.filter(m=>m.itemId===id&&(m.type==='Outlet Charge'||m.type==='Transfer')&&m.from==='Warehouse').reduce((s,m)=>s+n(m.qty),0);
   const ret=id=>ST.movements.filter(m=>m.itemId===id&&m.type==='Return'&&m.to==='Warehouse').reduce((s,m)=>s+n(m.qty),0);
   let fi = ST.items.filter(i=>{
-    if(i.isLinen || i.isPM) return false;
+    if(i.isLinen || i.isPM || i.isFarmacy) return false;
     if(q && !fuzzyMatch(i.id,q) && !fuzzyMatch(i.desc,q)) return false;
     const w=wh(i.id);
     if(flt==='low' && !(i.par>0&&w<i.par)) return false;
     if(flt==='ok' && i.par>0&&w<i.par) return false;
     return true;
   });
-  const whTotalVal = ST.items.filter(i=>!i.isLinen && !i.isPM).reduce((s,i)=>s+wh(i.id)*n(i.price),0);
-  const whTotalQty = ST.items.filter(i=>!i.isLinen && !i.isPM).reduce((s,i)=>s+Math.max(0,wh(i.id)),0);
-  const belowParCount = ST.items.filter(i=>!i.isLinen && !i.isPM && i.par>0&&wh(i.id)<i.par).length;
+  const whTotalVal = ST.items.filter(i=>!i.isLinen && !i.isPM && !i.isFarmacy).reduce((s,i)=>s+wh(i.id)*n(i.price),0);
+  const whTotalQty = ST.items.filter(i=>!i.isLinen && !i.isPM && !i.isFarmacy).reduce((s,i)=>s+Math.max(0,wh(i.id)),0);
+  const belowParCount = ST.items.filter(i=>!i.isLinen && !i.isPM && !i.isFarmacy && i.par>0&&wh(i.id)<i.par).length;
   const belowBufferCount = ST.items.filter(i=>{
-    if(i.isLinen || i.isPM) return false;
+    if(i.isLinen || i.isPM || i.isFarmacy) return false;
     const bp = n(i.whBufferPct);
     if(!(bp>0 && n(i.par)>0)) return false;
     const target = Math.round(n(i.par)*bp/100);
@@ -4836,7 +4933,7 @@ function rWhCount(){
   const q = (document.getElementById('whCountQ').value||'').toLowerCase();
   const cat = catSel?.value||'';
   const fi = ST.items.filter(i=>{
-    if(i.isLinen || i.isPM) return false;
+    if(i.isLinen || i.isPM || i.isFarmacy) return false;
     if(q && !fuzzyMatch(i.id,q) && !fuzzyMatch(i.desc,q)) return false;
     if(cat && i.cat!==cat) return false;
     return true;
@@ -4874,7 +4971,7 @@ function rWhCount(){
 // as exportCountExcel() for outlets, scoped to warehouse-only items (no linens, no PM) and with
 // no outlet sectioning since there's only the one warehouse.
 function exportWhCountExcel(){
-  const itemsHere = ST.items.filter(i=>!i.isLinen && !i.isPM);
+  const itemsHere = ST.items.filter(i=>!i.isLinen && !i.isPM && !i.isFarmacy);
   if(!itemsHere.length){ toast('Δεν βρέθηκαν κωδικοί για εξαγωγή','warn'); return; }
   const dateLabel = ST.warehouseCount.date ? new Date(ST.warehouseCount.date).toLocaleDateString('el-GR') : '___________';
 
@@ -4929,7 +5026,7 @@ function exportWhCountExcel(){
 // Real, editable .xlsx with embedded photos — same approach as exportCountXLSX() for outlets.
 async function exportWhCountXLSX(){
   if(typeof ExcelJS==='undefined'){ toast('Χρειάζεται σύνδεση στο internet για λήψη σε Excel','warn'); return; }
-  const itemsHere = ST.items.filter(i=>!i.isLinen && !i.isPM);
+  const itemsHere = ST.items.filter(i=>!i.isLinen && !i.isPM && !i.isFarmacy);
   if(!itemsHere.length){ toast('Δεν βρέθηκαν κωδικοί για εξαγωγή','warn'); return; }
 
   toast('Δημιουργία αρχείου Excel...');
@@ -5182,7 +5279,7 @@ function rOuts(){
   // hide it once the manager drills into a specific outlet/group/search.
   if(statsCard) statsCard.style.display = showGroups ? '' : 'none';
   if(showGroups){
-    const outletEquipValue = outlet => ST.items.filter(i=>!i.isLinen && !i.isPM).reduce((s,i)=>s+outletQty(i.id,outlet)*n(i.price),0);
+    const outletEquipValue = outlet => ST.items.filter(i=>!i.isLinen && !i.isPM && !i.isFarmacy).reduce((s,i)=>s+outletQty(i.id,outlet)*n(i.price),0);
     const barsVal = OUTLET_GROUPS.BARS.reduce((s,o)=>s+outletEquipValue(o),0);
     const restVal = OUTLET_GROUPS.RESTAURANTS.reduce((s,o)=>s+outletEquipValue(o),0);
     const roomServiceVal = outletEquipValue('Room Service');
@@ -5210,8 +5307,8 @@ function rOuts(){
   if(showGroups){
     for(const gname of groupOrder){
       const gOutlets = OUTLET_GROUPS[gname];
-      const gTotal = gOutlets.reduce((s,o)=>s+ST.items.filter(i=>!i.isLinen && !i.isPM).reduce((ss,i)=>ss+outletQty(i.id,o),0),0);
-      const gVal = gOutlets.reduce((s,o)=>s+ST.items.filter(i=>!i.isLinen && !i.isPM).reduce((ss,i)=>ss+outletQty(i.id,o)*n(i.price),0),0);
+      const gTotal = gOutlets.reduce((s,o)=>s+ST.items.filter(i=>!i.isLinen && !i.isPM && !i.isFarmacy).reduce((ss,i)=>ss+outletQty(i.id,o),0),0);
+      const gVal = gOutlets.reduce((s,o)=>s+ST.items.filter(i=>!i.isLinen && !i.isPM && !i.isFarmacy).reduce((ss,i)=>ss+outletQty(i.id,o)*n(i.price),0),0);
       html += `<div style="padding:8px 0 6px;margin-bottom:4px;display:flex;align-items:center;gap:10px">
         <div style="font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--itxt);background:var(--ibg);padding:4px 12px;border-radius:20px">${gname}</div>
         <div style="font-size:12px;color:var(--txt2)">${gOutlets.length} outlets · <b style="color:var(--txt)">${fm(gTotal)}</b> τεμ. · <b style="color:var(--txt)">${fe(gVal)}</b></div>
@@ -5263,9 +5360,9 @@ function rKitchens(){
   const showAll = !sel && !q;
   if(statsCard) statsCard.style.display = showAll ? '' : 'none';
   if(showAll){
-    const kitchenEquipValue = outlet => ST.items.filter(i=>!i.isLinen && !i.isPM).reduce((s,i)=>s+outletQty(i.id,outlet)*n(i.price),0);
+    const kitchenEquipValue = outlet => ST.items.filter(i=>!i.isLinen && !i.isPM && !i.isFarmacy).reduce((s,i)=>s+outletQty(i.id,outlet)*n(i.price),0);
     const totalVal = kitchens.reduce((s,o)=>s+kitchenEquipValue(o),0);
-    const totalQty = kitchens.reduce((s,o)=>s+ST.items.filter(i=>!i.isLinen && !i.isPM).reduce((ss,i)=>ss+outletQty(i.id,o),0),0);
+    const totalQty = kitchens.reduce((s,o)=>s+ST.items.filter(i=>!i.isLinen && !i.isPM && !i.isFarmacy).reduce((ss,i)=>ss+outletQty(i.id,o),0),0);
     document.getElementById('kitStatsGrid').innerHTML = `
       <div class="kcard"><div class="klbl">Συνολική Αξία Κουζινών</div><div class="kval g">${fe(totalVal)}</div><div class="ksub">${kitchens.length} κουζίνες</div></div>
       <div class="kcard"><div class="klbl">Σύνολο Τεμαχίων</div><div class="kval">${fm(totalQty)}</div></div>
@@ -5279,7 +5376,7 @@ function rKitchens(){
 // ── Outlet Par Stock helpers ────────────────────────────────────────────
 function setOutletParFromCurrentStock(outlet){
   if(!isFB()) return;
-  const items = ST.items.filter(i=> !i.isLinen && !i.isPM && outletQty(i.id, outlet) > 0);
+  const items = ST.items.filter(i=> !i.isLinen && !i.isPM && !i.isFarmacy && outletQty(i.id, outlet) > 0);
   if(!items.length){ toast('Δεν υπάρχει stock σε αυτό το outlet','warn'); return; }
   if(!confirm(`Ορισμός Outlet Par από τρέχον stock;\n\nΘα οριστεί σαν outlet par η τρέχουσα ποσότητα για ${items.length} κωδικούς στο "${outlet}".\n\nΟποιαδήποτε υπάρχοντα outlet par θα αντικατασταθούν.\n\nΣυνέχεια;`)) return;
   if(!ST.outletPar) ST.outletPar = {};
@@ -5734,8 +5831,9 @@ function rPOOverview(){
 function itemMatchesDept(it, dept){
   if(dept==='linen') return !!it.isLinen;
   if(dept==='pm') return !!it.isPM;
-  if(dept==='beach') return !it.isLinen && !it.isPM && itemOutlets(it).includes(BEACH_EXPERIENCE_OUTLET);
-  if(it.isLinen || it.isPM) return false;
+  if(dept==='farmacy') return !!it.isFarmacy;
+  if(dept==='beach') return !it.isLinen && !it.isPM && !it.isFarmacy && itemOutlets(it).includes(BEACH_EXPERIENCE_OUTLET);
+  if(it.isLinen || it.isPM || it.isFarmacy) return false;
   if(!dept) return true;
   if(itemOutlets(it).includes(BEACH_EXPERIENCE_OUTLET)) return false; // Beach Experience has its own filter/budget — never also Σέρβις or Κουζίνα
   const outs = itemOutlets(it);
@@ -5924,7 +6022,7 @@ function submitBatchPO(){
 }
 
 function rPONeeded(){
-  const needed = ST.items.filter(i=>!i.isLinen && !i.isPM && i.par>0 && totalStock(i.id)<i.par && !hasActiveOrder(i.id)).sort((a,b)=>{
+  const needed = ST.items.filter(i=>!i.isLinen && !i.isPM && !i.isFarmacy && i.par>0 && totalStock(i.id)<i.par && !hasActiveOrder(i.id)).sort((a,b)=>{
     const da=n(a.par)-totalStock(a.id), db=n(b.par)-totalStock(b.id);
     return db-da; // worst shortage first
   });
@@ -6078,7 +6176,7 @@ function rPOPending(){
 }
 
 function rPOReceived(){
-  const fi = ST.orders.filter(o=>o.status==='Received' && !ST.items.find(i=>i.id===o.itemId)?.isLinen && !ST.items.find(i=>i.id===o.itemId)?.isPM).slice().reverse();
+  const fi = ST.orders.filter(o=>o.status==='Received' && !ST.items.find(i=>i.id===o.itemId)?.isLinen && !ST.items.find(i=>i.id===o.itemId)?.isPM && !ST.items.find(i=>i.id===o.itemId)?.isFarmacy).slice().reverse();
   document.getElementById('poReceivedTbl').innerHTML = fi.map(o=>{
     const it=ST.items.find(i=>i.id===o.itemId);
     return `<tr>
@@ -6300,7 +6398,7 @@ function setOrderDateField(orderId, field, val){
 }
 
 function exportOrdersCsv(){
-  const orders = ST.orders.filter(o=>!ST.items.find(i=>i.id===o.itemId)?.isLinen && !ST.items.find(i=>i.id===o.itemId)?.isPM);
+  const orders = ST.orders.filter(o=>!ST.items.find(i=>i.id===o.itemId)?.isLinen && !ST.items.find(i=>i.id===o.itemId)?.isPM && !ST.items.find(i=>i.id===o.itemId)?.isFarmacy);
   if(!orders.length){ toast('Δεν υπάρχουν παραγγελίες εξοπλισμού για export','warn'); return; }
   const rows = [['Κωδικός','Περιγραφή','Τιμή','Προμηθευτής','Ποσότητα Παραγγελίας','Ποσότητα σε Outlets','Ποσότητα Αποθήκης','Συνολική Ποσότητα Ξενοδοχείου','Outlets που το χρησιμοποιούν']];
   orders.forEach(o=>{
@@ -6317,7 +6415,7 @@ function exportOrdersCsv(){
 }
 
 function exportOrdersExcel(){
-  const fi = ST.orders.filter(o=>!ST.items.find(i=>i.id===o.itemId)?.isLinen && !ST.items.find(i=>i.id===o.itemId)?.isPM).slice().reverse();
+  const fi = ST.orders.filter(o=>!ST.items.find(i=>i.id===o.itemId)?.isLinen && !ST.items.find(i=>i.id===o.itemId)?.isPM && !ST.items.find(i=>i.id===o.itemId)?.isFarmacy).slice().reverse();
   if(!fi.length){ toast('Δεν υπάρχουν παραγγελίες εξοπλισμού για export','warn'); return; }
 
   // Build printable HTML report (photos render correctly in browser/HTML)
@@ -8670,6 +8768,283 @@ function rPOPMReceived(){
   }).join('') || '<tr><td colspan="10" class="es"><i class="ti ti-package-import"></i>Δεν υπάρχουν παραλαβές ακόμα</td></tr>';
 }
 
+// ══════════════════════════════════════════════════════
+// FARMACY — same underlying machinery as Γραφική Ύλη (ST.items, ST.movements,
+// wh()/outletQty()/totalOutlets(), the shared add/edit modal, deleteItem/restoreItem,
+// ST.orders) — items flagged isFarmacy:true, kept in their own screen with its own
+// catalog + orders tabs, reusing linenOutletBreakdown() as-is (generic, not linen-specific).
+// Location-independent like Γραφική Ύλη — has its own cost center/budget, not tied to
+// the Beach Experience outlet or any sub-location.
+// ══════════════════════════════════════════════════════
+let _farmTab = 'list';
+function switchFarmTab(tab){
+  _farmTab = tab;
+  const btnIds = {list:'farmTabList', orders:'farmTabOrders'};
+  ['list','orders'].forEach(t=>{
+    document.getElementById('farmTabContent-'+t).style.display = t===tab ? '' : 'none';
+    const btn = document.getElementById(btnIds[t]);
+    if(btn) btn.className = t===tab ? 'btn bi' : 'btn';
+  });
+  rFarmacy();
+}
+function rFarmacy(){
+  if(_farmTab==='orders'){ rPOFarm(); return; }
+  const outSel = document.getElementById('farmOutFlt');
+  if(outSel && !outSel.dataset.filled){
+    outSel.innerHTML = '<option value="">Όλα τα Outlets</option>' +
+      Object.entries(OUTLET_GROUPS).map(([g,os])=>`<optgroup label="── ${g} ──">${os.map(o=>`<option>${o}</option>`).join('')}</optgroup>`).join('');
+    outSel.dataset.filled = '1';
+  }
+  const q = (document.getElementById('farmQ').value||'').toLowerCase();
+  const outF = document.getElementById('farmOutFlt').value;
+  const fi = ST.items.filter(i=>{
+    if(!i.isFarmacy) return false;
+    if(q && !fuzzyMatch(i.id,q) && !fuzzyMatch(i.desc,q) && !fuzzyMatch(i.supplier,q) && !fuzzyMatch(i.invoiceName,q) && !fuzzyMatch(i.supplierCode,q)) return false;
+    if(outF && !itemOutlets(i).includes(outF)) return false;
+    return true;
+  });
+  document.getElementById('farmCnt').textContent = `${fi.length} εγγραφές`;
+
+  let totalStorageAll=0, totalOutAll=0, totalValAll=0, belowParCount=0;
+  const rows = fi.map((i,idx)=>{
+    const storageQty = wh(i.id), outQty = totalOutlets(i.id), tot = storageQty+outQty;
+    const val = tot*n(i.price);
+    totalStorageAll+=storageQty; totalOutAll+=outQty; totalValAll+=val;
+    const par = n(i.par);
+    const belowPar = par>0 && tot<par;
+    if(belowPar) belowParCount++;
+    const parBoxStyle = par<=0 ? '' : tot>par ? 'background:var(--obg);border-color:var(--obdr);color:var(--otxt)' : tot<par ? 'background:var(--rbg);border-color:var(--rbdr);color:var(--rtxt)' : '';
+    const actions = isFB() ? `<div class="act-btns">
+        <button class="btn bsm bi" onclick="openFarmCharge('${i.id}')" title="Χρέωση σε Outlet"><i class="ti ti-truck-delivery"></i></button>
+        <button class="btn bsm ${itemInvoiceCount(i.id)>0?'bi':'br'}" onclick="goToItemInvoices('${i.id}')" title="${itemInvoiceCount(i.id)>0?'Τιμολόγια αυτού του κωδικού ('+itemInvoiceCount(i.id)+')':'⚠ Δεν έχουν περαστεί τιμολόγια για αυτόν τον κωδικό'}"><i class="ti ti-receipt"></i></button>
+        <button class="btn bsm bw" onclick="openEdit('${i.id}')" title="Επεξεργασία"><i class="ti ti-dots"></i></button>
+        <button class="btn bsm br" onclick="deleteItem('${i.id}')" title="Διαγραφή"><i class="ti ti-x"></i></button>
+      </div>` : '';
+    return `<tr>
+      <td class="num" style="font-size:11px;color:var(--txt2)">${idx+1}</td>
+      <td>${photoThumb(i)}</td>
+      <td><code style="font-size:11px;background:var(--bg2);padding:2px 6px;border-radius:4px;font-weight:600">${i.id}</code></td>
+      <td style="max-width:180px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap" title="${i.desc}${i.invoiceName?' · Τιμολόγιο: '+i.invoiceName:''}${i.supplierCode?' · Κωδ. Προμηθευτή: '+i.supplierCode:''}">${i.desc}${i.invoiceName?`<div style="font-size:10.5px;color:var(--itxt);overflow:hidden;text-overflow:ellipsis;white-space:nowrap"><i class="ti ti-receipt" style="font-size:10px"></i> ${i.invoiceName}</div>`:''}${i.supplierCode?`<div style="font-size:10.5px;color:var(--txt2);overflow:hidden;text-overflow:ellipsis;white-space:nowrap"><i class="ti ti-barcode" style="font-size:10px"></i> ${i.supplierCode}</div>`:''}</td>
+      <td style="font-size:12.5px">${i.supplier||'—'}</td>
+      <td class="num">${fe(i.price)}</td>
+      <td class="num" style="font-weight:600">${fm(storageQty)}${isFB() ? ` <button class="btn bsm bw" style="height:20px;width:20px;padding:0;vertical-align:middle" onclick="directEditWarehouseQty('${i.id}')" title="Άμεση διόρθωση ποσότητας αποθήκης"><i class="ti ti-pencil" style="font-size:10px"></i></button>` : ''}</td>
+      <td>${linenOutletBreakdown(i, outF)}</td>
+      <td class="num" style="font-weight:700;font-size:13px;color:${belowPar?'var(--rtxt)':'inherit'}">${fm(tot)}${belowPar?' <i class="ti ti-alert-triangle" style="font-size:11px" title="Κάτω από το Par Stock"></i>':''}</td>
+      <td class="num">${isFB() ? `<input type="number" class="fi" style="height:28px;width:64px;font-size:12px;text-align:right;${parBoxStyle}" min="0" value="${par||''}" placeholder="0" onchange="setItemPar('${i.id}',this.value)">` : fm(par)}</td>
+      <td>${actions}</td>
+    </tr>`;
+  });
+  rows.push(`<tr class="totals-row">
+    <td colspan="6" style="font-size:12px;color:var(--txt2);font-weight:600">ΣΥΝΟΛΟ (${fi.length} κωδικοί)</td>
+    <td class="num">${fm(totalStorageAll)}</td>
+    <td class="num">${fm(totalOutAll)}</td>
+    <td class="num" style="font-weight:700">${fm(totalStorageAll+totalOutAll)}</td>
+    <td></td>
+    <td></td>
+  </tr>`);
+  document.getElementById('farmTbl').innerHTML = rows.join('') || '<tr><td colspan="11" class="es">Δεν βρέθηκαν αποτελέσματα</td></tr>';
+
+  document.getElementById('farmKpis').innerHTML = `
+    <div class="kcard"><div class="klbl">Σύνολο Κωδικών</div><div class="kval">${fm(fi.length)}</div></div>
+    <div class="kcard"><div class="klbl">Αποθήκη</div><div class="kval">${fm(totalStorageAll)}</div></div>
+    <div class="kcard"><div class="klbl">Στα Outlets</div><div class="kval">${fm(totalOutAll)}</div></div>
+    <div class="kcard"><div class="klbl">Συνολική Αξία</div><div class="kval g">${fe(totalValAll)}</div></div>
+    <div class="kcard"><div class="klbl">Κάτω από Par Stock</div><div class="kval ${belowParCount>0?'r':''}">${fm(belowParCount)}</div><div class="ksub">χρειάζονται παραγγελία</div></div>
+  `;
+}
+
+let _farmChargeItemId = null;
+function openFarmCharge(itemId){
+  if(!isFB()){ toast('Δεν έχετε πρόσβαση','warn'); return; }
+  const it = ST.items.find(i=>i.id===itemId); if(!it) return;
+  _farmChargeItemId = itemId;
+  const sel = document.getElementById('farmChargeOutlet');
+  sel.innerHTML = Object.entries(OUTLET_GROUPS).map(([g,os])=>`<optgroup label="${g}">${os.map(o=>`<option>${o}</option>`).join('')}</optgroup>`).join('');
+  document.getElementById('farmChargeQty').value = 1;
+  document.getElementById('farmChargeInfo').innerHTML = `<b>${itemId}</b> — ${it.desc||''} &nbsp;|&nbsp; <b>Αποθήκη:</b> ${fm(wh(itemId))} τεμ.`;
+  om('farmChargeModal');
+}
+function doFarmCharge(){
+  if(!isFB()) return;
+  const itemId = _farmChargeItemId;
+  const it = ST.items.find(i=>i.id===itemId); if(!it) return;
+  const outlet = document.getElementById('farmChargeOutlet').value;
+  const qty = parseInt(document.getElementById('farmChargeQty').value)||0;
+  if(qty<1){ toast('Βάλτε ποσότητα > 0','warn'); return; }
+  const avail = wh(itemId);
+  if(qty>avail){ toast(`Ανεπαρκές απόθεμα αποθήκης: ${fm(avail)} τεμ.`,'warn'); return; }
+  ST.movements.push({_n:ST.movements.length+1, itemId, desc:it.desc||'',
+    type:'Outlet Charge', from:'Warehouse', to:outlet, qty,
+    price:n(it.price), date:nd(), user:'F&B Manager', note:'Χρέωση Farmacy από αποθήκη'});
+  sch(); cm('farmChargeModal');
+  toast(`${itemId}: χρεώθηκαν ${qty} τεμ. στο ${outlet} ✓`);
+  refreshCurrent(); badges();
+}
+
+// ── ΠΑΡΑΓΓΕΛΙΕΣ FARMACY — self-contained tab inside sc-farmacy, mirroring the
+// Παραγγελία Γραφικής Ύλης machinery (rPOPM family) but scoped to isFarmacy items, and its own
+// pending/received tables instead of Procurement's equipment ones.
+function rPOFarm(){
+  rPOFarmItemList(); rPOFarmPending(); rPOFarmReceived();
+}
+
+function rPOFarmItemList(){
+  const q = (document.getElementById('farmPoItemQ')?.value||'').toLowerCase();
+  const items = ST.items.filter(i=>{
+    if(!i.isFarmacy) return false;
+    if(q && !fuzzyMatch(i.id,q) && !fuzzyMatch(i.desc,q)) return false;
+    return true;
+  });
+  document.getElementById('farmPoItemListTbl').innerHTML = items.map(i=>{
+    const whQ = wh(i.id), outQ = totalOutlets(i.id), tot = whQ+outQ;
+    const par = n(i.par);
+    const belowPar = par>0 && tot<par;
+    const parBoxStyle = par<=0 ? '' : tot>par ? 'background:var(--obg);border-color:var(--obdr);color:var(--otxt)' : tot<par ? 'background:var(--rbg);border-color:var(--rbdr);color:var(--rtxt)' : '';
+    return `<tr>
+      <td>${photoThumb(i,34)}</td>
+      <td><code style="font-size:11px">${i.id}</code></td>
+      <td style="max-width:160px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:12px">${i.desc}</td>
+      <td style="max-width:150px">${outletOwnerLabel(i)}</td>
+      <td class="num" style="color:var(--txt2)">${fm(whQ)}</td>
+      <td class="num" style="color:var(--txt2)">${fm(outQ)}</td>
+      <td class="num" style="font-weight:600;color:${belowPar?'var(--rtxt)':'inherit'}">${fm(tot)}${belowPar?' <i class="ti ti-alert-triangle" style="font-size:11px" title="Κάτω από το Par Stock"></i>':''}</td>
+      <td class="num">${isFB() ? `<input type="number" class="fi" style="height:28px;width:64px;font-size:12px;text-align:right;${parBoxStyle}" min="0" value="${par||''}" placeholder="0" onchange="setItemPar('${i.id}',this.value)">` : fm(par)}</td>
+      <td><input type="number" class="fi po-farm-qty-input" style="height:30px;font-size:13px;text-align:right;width:75px" min="0" placeholder="0"
+        data-id="${i.id}" data-price="${n(i.price)}" oninput="updatePoFarmSelCount()"></td>
+      <td><input type="number" class="fi po-farm-price-input" style="height:30px;font-size:12px;text-align:right;width:85px" min="0" step="0.01" placeholder="${n(i.price).toFixed(2)}"
+        data-id="${i.id}" oninput="updatePoFarmSelCount()"></td>
+      <td class="num" id="farmlinetot_${i.id}" style="font-weight:700;color:var(--itxt);font-size:13px">—</td>
+    </tr>`;
+  }).join('') || `<tr><td colspan="11" class="es">Κανένα αποτέλεσμα</td></tr>`;
+  updatePoFarmSelCount();
+}
+
+function updatePoFarmSelCount(){
+  const qtyInputs = document.querySelectorAll('.po-farm-qty-input');
+  const priceInputs = document.querySelectorAll('.po-farm-price-input');
+  let count = 0, grandTotal = 0;
+  qtyInputs.forEach((qInp, idx) => {
+    const qty = parseInt(qInp.value)||0;
+    const id = qInp.dataset.id;
+    const defaultPrice = parseFloat(qInp.dataset.price)||0;
+    const pInp = priceInputs[idx];
+    const price = parseFloat(pInp?.value)||defaultPrice;
+    const lineTotal = qty * price;
+    const ltCell = document.getElementById('farmlinetot_'+id);
+    if(ltCell){
+      if(qty>0){ ltCell.textContent = fe(lineTotal); ltCell.style.color='var(--itxt)'; }
+      else { ltCell.textContent = '—'; ltCell.style.color='var(--txt2)'; }
+    }
+    if(qty>0){ count++; grandTotal+=lineTotal; }
+  });
+  const sel = document.getElementById('farmPoSelCount');
+  if(sel){
+    sel.textContent = count>0 ? `${count} κωδικοί επιλεγμένοι` : 'Επιλέξτε ποσότητες παραπάνω';
+    sel.style.color = count>0 ? 'var(--itxt)' : 'var(--txt2)';
+  }
+  const totalRow = document.getElementById('farmPoGrandTotalRow');
+  const totalCell = document.getElementById('farmPoGrandTotal');
+  if(totalRow) totalRow.style.display = count>0 ? '' : 'none';
+  if(totalCell) totalCell.textContent = fe(grandTotal);
+}
+
+function clearPoFarmQtys(){
+  document.querySelectorAll('.po-farm-qty-input,.po-farm-price-input').forEach(inp=>inp.value='');
+  updatePoFarmSelCount();
+  toast('Ποσότητες καθαρίστηκαν');
+}
+
+function submitFarmBatchPO(){
+  const sup = (document.getElementById('farmPoBatchSup')?.value||'').trim();
+  const date = document.getElementById('farmPoBatchDate')?.value||'';
+  const seasonYear = autoSeasonYear(nd());
+  const qtyInputs = document.querySelectorAll('.po-farm-qty-input');
+  const priceInputs = document.querySelectorAll('.po-farm-price-input');
+  const lines = [];
+  qtyInputs.forEach((inp,idx)=>{
+    const qty = parseInt(inp.value);
+    if(!qty || qty<1) return;
+    const id = inp.dataset.id;
+    const it = ST.items.find(i=>i.id===id); if(!it) return;
+    const priceEl = priceInputs[idx];
+    const price = parseFloat(priceEl?.value) || n(it.price);
+    lines.push({id, it, qty, price});
+  });
+  if(!lines.length){ toast('Βάλτε ποσότητα σε τουλάχιστον έναν κωδικό','warn'); return; }
+  if(!confirm(`Υποβολή παραγγελίας Farmacy;\n${lines.length} κωδικοί\nΠρομηθευτής: ${sup||'—'}\n\n${lines.map(l=>`${l.id}: ${l.qty} τεμ. × €${l.price.toFixed(2)}`).join('\n')}`)) return;
+  const batchId = 'FB-'+(++ST._pbc);
+  lines.forEach(({id,it,qty,price})=>{
+    const poId = 'PO-'+(++ST._poc);
+    ST.orders.push({
+      id:poId, itemId:id, desc:it.desc||'',
+      supplier:sup||it.supplier||'', ordQty:qty, recQty:0,
+      price, cost:qty*price, expectedDate:date, date:nd(), status:'Ordered', seasonYear, batchId
+    });
+    if(!ST.poItemStatus) ST.poItemStatus = {};
+    ST.poItemStatus[id] = {
+      ...(ST.poItemStatus[id]||{}),
+      status:'pending',
+      orderDate: new Date().toISOString().slice(0,10)
+    };
+  });
+  sch();
+  document.querySelectorAll('.po-farm-qty-input,.po-farm-price-input').forEach(inp=>inp.value='');
+  updatePoFarmSelCount();
+  toast(`Παραγγελία Farmacy υποβλήθηκε! ${lines.length} κωδικοί ✓`);
+  rPOFarmPending();
+}
+
+function rPOFarmPending(){
+  const fi = ST.orders.filter(o=>(o.status==='Ordered'||o.status==='Partial') && ST.items.find(i=>i.id===o.itemId)?.isFarmacy).slice().reverse();
+  document.getElementById('farmPoPendingTbl').innerHTML = fi.map(o=>{
+    const it=ST.items.find(i=>i.id===o.itemId);
+    const pend=Math.max(0,n(o.ordQty)-n(o.recQty));
+    return `<tr>
+      <td><code style="font-size:11px">${o.id}</code></td>
+      <td>${photoThumb(it,32)}</td>
+      <td><code style="font-size:11px">${o.itemId}</code></td>
+      <td style="max-width:130px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:12px">${o.desc||''}</td>
+      <td style="max-width:140px">${it?outletOwnerLabel(it):'—'}</td>
+      <td style="font-size:12px">${o.supplier||'—'}</td>
+      <td class="num">${fm(o.ordQty)}</td>
+      <td class="num" style="color:var(--otxt)">${fm(o.recQty||0)}</td>
+      <td class="num" style="color:var(--wtxt);font-weight:600">${fm(pend)}</td>
+      <td><input type="number" class="fi po-price-input" style="height:30px;font-size:13px;font-weight:600;text-align:right" min="0" step="0.01" value="${n(o.price).toFixed(2)}"
+        data-order-id="${o.id}" onchange="setOrderPrice('${o.id}',this.value);rPOFarmPending()"></td>
+      <td class="num" style="font-size:11.5px">${fe(o.cost)}</td>
+      <td><input type="date" class="fi" style="height:30px;font-size:11.5px;padding:0 6px" value="${o.date||''}"
+        onchange="setOrderDateField('${o.id}','date',this.value)"></td>
+      <td><input type="date" class="fi" style="height:30px;font-size:11.5px;padding:0 6px" value="${o.expectedDate||''}"
+        onchange="setOrderDateField('${o.id}','expectedDate',this.value)"></td>
+      <td><span class="pill ${o.status==='Partial'?'pi':'pw'}">${o.status}</span></td>
+      <td><div class="act-btns">
+        <button class="btn bsm bo" onclick="receiveOrder('${o.id}');rPOFarm()" title="Παραλαβή"><i class="ti ti-package-import"></i></button>
+        <button class="btn bsm bw" onclick="editOrder('${o.id}');rPOFarm()" title="Επεξεργασία"><i class="ti ti-dots"></i></button>
+        <button class="btn bsm br" onclick="cancelOrder('${o.id}');rPOFarm()" title="Ακύρωση"><i class="ti ti-x"></i></button>
+      </div></td>
+    </tr>`;
+  }).join('') || '<tr><td colspan="14" class="es"><i class="ti ti-check"></i>Δεν υπάρχουν εκκρεμείς παραγγελίες</td></tr>';
+}
+
+function rPOFarmReceived(){
+  const fi = ST.orders.filter(o=>o.status==='Received' && ST.items.find(i=>i.id===o.itemId)?.isFarmacy).slice().reverse();
+  document.getElementById('farmPoReceivedTbl').innerHTML = fi.map(o=>{
+    const it=ST.items.find(i=>i.id===o.itemId);
+    return `<tr>
+      <td><code style="font-size:11px">${o.id}</code></td>
+      <td>${photoThumb(it,32)}</td>
+      <td><code style="font-size:11px">${o.itemId}</code></td>
+      <td style="max-width:160px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:12px">${o.desc||''}</td>
+      <td style="max-width:140px">${it?outletOwnerLabel(it):'—'}</td>
+      <td style="font-size:12px">${o.supplier||'—'}</td>
+      <td class="num" style="color:var(--otxt);font-weight:600">${fm(o.recQty||o.ordQty)}</td>
+      <td class="num" style="font-size:11.5px">${fe(o.cost)}</td>
+      <td style="font-size:11px;white-space:nowrap">${o.date||''}</td>
+      <td><span class="pill po">Received ✓</span></td>
+    </tr>`;
+  }).join('') || '<tr><td colspan="10" class="es"><i class="ti ti-package-import"></i>Δεν υπάρχουν παραλαβές ακόμα</td></tr>';
+}
+
 // ── "Απογραφή Λινών" report tab — a season-wide analytics view across all outlets,
 // filterable by year/month/outlet, built entirely from data that already exists:
 // ST.items (openStock), ST.movements (Receiving/Outlet Charge), ST.orders (seasonYear),
@@ -9626,7 +10001,7 @@ function rOrderHistory(){
 
   // Receiving stats — equipment only (linens tracked separately), respects the same
   // year/status/search filters as the list below.
-  const equipOrders = orders.filter(o=>!ST.items.find(i=>i.id===o.itemId)?.isLinen && !ST.items.find(i=>i.id===o.itemId)?.isPM);
+  const equipOrders = orders.filter(o=>!ST.items.find(i=>i.id===o.itemId)?.isLinen && !ST.items.find(i=>i.id===o.itemId)?.isPM && !ST.items.find(i=>i.id===o.itemId)?.isFarmacy);
   const statsTotalOrdQty = equipOrders.reduce((s,o)=>s+n(o.ordQty),0);
   const statsRecQty = equipOrders.reduce((s,o)=>s+n(o.recQty||0),0);
   const statsPendQty = equipOrders.reduce((s,o)=>s+Math.max(0,n(o.ordQty)-n(o.recQty||0)),0);
@@ -10749,7 +11124,7 @@ function rHealthScore(){
   const outletF = document.getElementById('hsOutlet')?.value||'';
 
   let items = ST.items.filter(i=>{
-    if(i.isLinen || i.isPM) return false;
+    if(i.isLinen || i.isPM || i.isFarmacy) return false;
     if(q && !fuzzyMatch(i.id,q) && !fuzzyMatch(i.desc,q)) return false;
     if(catF && i.cat!==catF) return false;
     if(outletF && outletQty(i.id, outletF)===0) return false;
@@ -11182,7 +11557,7 @@ function rPriceAnalysis(){
 
   // Build rows
   let rows = ST.items.filter(i=>{
-    if(i.isLinen || i.isPM) return false;
+    if(i.isLinen || i.isPM || i.isFarmacy) return false;
     if(q && !fuzzyMatch(i.id,q) && !fuzzyMatch(i.desc,q)) return false;
     if(catF && i.cat !== catF) return false;
     return true;
@@ -12994,10 +13369,12 @@ function doMov(){
 // code — same modal/fields, just flagged isLinen and routed back to the Λινά screen.
 let _addingLinen = false;
 let _addingPM = false;
+let _addingFarmacy = false;
 function openAddItem(){
   if(!isFB()){ toast('Δεν έχετε πρόσβαση','warn'); return; }
   _addingLinen = false;
   _addingPM = false;
+  _addingFarmacy = false;
   _pendingPhoto=null;
   clearAddPh();
   ['nId','nDesc','nAlias','nInvName','nUsage','nSup','nSupCode','nPrice','nPar','nMin','nOpen','nShelf','nMealPeriod'].forEach(id=>document.getElementById(id).value='');
@@ -13020,6 +13397,13 @@ function openAddPM(){
   const catSel = document.getElementById('nCat');
   if(catSel && [...catSel.options].some(o=>o.value==='PRINTED MATERIALS')) catSel.value = 'PRINTED MATERIALS';
 }
+function openAddFarmacy(){
+  if(!isFB()){ toast('Δεν έχετε πρόσβαση','warn'); return; }
+  openAddItem();
+  _addingFarmacy = true;
+  const catSel = document.getElementById('nCat');
+  if(catSel && [...catSel.options].some(o=>o.value==='FARMACY')) catSel.value = 'FARMACY';
+}
 function doAdd(){
   if(!isFB()){ toast('Δεν έχετε πρόσβαση','warn'); return; }
   const id=document.getElementById('nId').value.trim();
@@ -13029,6 +13413,7 @@ function doAdd(){
   const outlets = Array.from(document.querySelectorAll('#nOutletChecks .oc-cb:checked')).map(cb=>cb.value);
   const isLinen = _addingLinen;
   const isPM = _addingPM;
+  const isFarmacy = _addingFarmacy;
   ST.items.push({
     id, desc, cat:document.getElementById('nCat').value,
     alias:document.getElementById('nAlias').value.trim(),
@@ -13043,9 +13428,9 @@ function doAdd(){
     shelf:document.getElementById('nShelf').value,
     usage:document.getElementById('nUsage').value.trim(),
     mealPeriod:document.getElementById('nMealPeriod').value,
-    photo:_pendingPhoto||'', status:'active', isLinen, isPM
+    photo:_pendingPhoto||'', status:'active', isLinen, isPM, isFarmacy
   });
-  _pendingPhoto=null; _addingLinen=false; _addingPM=false;
+  _pendingPhoto=null; _addingLinen=false; _addingPM=false; _addingFarmacy=false;
   sch(); cm('addModal'); populateSels(); badges();
   if(isLinen){
     toast(`Λινό ${id} προστέθηκε! Εμφανίζεται στα Λινά Bar/Εστιατορίων ✓`); refreshCurrent();
@@ -13053,6 +13438,9 @@ function doAdd(){
   } else if(isPM){
     toast(`Κωδικός ${id} προστέθηκε! Εμφανίζεται στη Γραφική Ύλη ✓`); refreshCurrent();
     go('pm', document.getElementById('niPM'));
+  } else if(isFarmacy){
+    toast(`Κωδικός ${id} προστέθηκε! Εμφανίζεται στο Farmacy ✓`); refreshCurrent();
+    go('farmacy', document.getElementById('niFarmacy'));
   } else {
     toast(`Κωδικός ${id} προστέθηκε! Εμφανίζεται στο Inventory και στα Outlets ✓`); refreshCurrent();
     go('inventory', document.querySelector('[onclick*="inventory"]'));
@@ -13227,7 +13615,7 @@ function sg(inpId, sgId, cbName, scopeOutlet, allTypes){
   const q=document.getElementById(inpId).value.toLowerCase();
   const box=document.getElementById(sgId);
   if(!q||q.length<1){box.style.display='none';return;}
-  let pool = allTypes ? ST.items.slice() : ST.items.filter(i=>!i.isLinen && !i.isPM);
+  let pool = allTypes ? ST.items.slice() : ST.items.filter(i=>!i.isLinen && !i.isPM && !i.isFarmacy);
   if(scopeOutlet){
     pool = pool.filter(i=>{
       const outs = itemOutlets(i);
