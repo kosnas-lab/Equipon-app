@@ -3587,7 +3587,7 @@ let _budgetViewYear = null;
 // below and must never bleed into the Σέρβις/Κουζίνα totals here.
 function orderSection(o, section){
   const it = ST.items.find(i=>i.id===o.itemId); if(!it) return false;
-  if(it.isLinen || it.isPM || it.isFarmacy || itemOutlets(it).includes(BEACH_EXPERIENCE_OUTLET)) return false;
+  if(it.isLinen || it.isPM || it.isFarmacy || itemIsBeachExperience(it)) return false;
   const outs = itemOutlets(it);
   const kitchens = OUTLET_GROUPS.KITCHENS || [];
   if(!outs.length) return true;
@@ -3599,6 +3599,13 @@ function orderSection(o, section){
 // since, unlike isLinen/isPM, there's no item flag for it; it'll show €0 until that outlet exists
 // and codes get assigned to it under exactly this name.
 const BEACH_EXPERIENCE_OUTLET = 'Beach Experience';
+// Matches the general "Beach Experience" outlet AND all its sub-locations (Main Pool —
+// Beach Experience, etc, i.e. the whole OUTLET_GROUPS.BEACH group) — not just the literal
+// outlet name, so a code assigned only to a sub-location is still recognized as Beach.
+function itemIsBeachExperience(it){
+  const beachOutlets = OUTLET_GROUPS.BEACH || [BEACH_EXPERIENCE_OUTLET];
+  return itemOutlets(it).some(o=>beachOutlets.includes(o));
+}
 function categoryOrdersSpent(category, year){
   return ST.orders.filter(o=>{
     if(orderYear(o)!==year) return false;
@@ -3606,7 +3613,7 @@ function categoryOrdersSpent(category, year){
     if(category==='linen') return !!it.isLinen;
     if(category==='pm') return !!it.isPM;
     if(category==='farmacy') return !!it.isFarmacy;
-    if(category==='beach') return !it.isLinen && !it.isPM && !it.isFarmacy && itemOutlets(it).includes(BEACH_EXPERIENCE_OUTLET);
+    if(category==='beach') return !it.isLinen && !it.isPM && !it.isFarmacy && itemIsBeachExperience(it);
     return false;
   }).reduce((s,o)=>s+n(o.cost),0);
 }
@@ -5832,10 +5839,10 @@ function itemMatchesDept(it, dept){
   if(dept==='linen') return !!it.isLinen;
   if(dept==='pm') return !!it.isPM;
   if(dept==='farmacy') return !!it.isFarmacy;
-  if(dept==='beach') return !it.isLinen && !it.isPM && !it.isFarmacy && itemOutlets(it).includes(BEACH_EXPERIENCE_OUTLET);
+  if(dept==='beach') return !it.isLinen && !it.isPM && !it.isFarmacy && itemIsBeachExperience(it);
   if(it.isLinen || it.isPM || it.isFarmacy) return false;
   if(!dept) return true;
-  if(itemOutlets(it).includes(BEACH_EXPERIENCE_OUTLET)) return false; // Beach Experience has its own filter/budget — never also Σέρβις or Κουζίνα
+  if(itemIsBeachExperience(it)) return false; // Beach Experience has its own filter/budget — never also Σέρβις or Κουζίνα
   const outs = itemOutlets(it);
   const kitchens = OUTLET_GROUPS.KITCHENS || [];
   if(!outs.length) return true;
