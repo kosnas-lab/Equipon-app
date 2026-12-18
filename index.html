@@ -1341,7 +1341,7 @@ tr.totals-row td{font-weight:700;background:var(--bg2);border-top:2px solid var(
       <div class="tw"><table><thead><tr>
         <th style="width:46px">Φωτο</th><th>Κωδικός</th><th>Περιγραφή</th><th>Outlet</th>
         <th class="num">Αποθήκη</th><th class="num">Στα Outlets</th><th class="num">Σύνολο</th><th class="num">Par Stock</th>
-        <th style="width:90px">Ποσότητα</th><th style="width:100px">Τιμή €</th><th class="num">Γραμμή €</th>
+        <th style="width:90px">Ποσότητα</th><th style="width:100px">Τιμή €</th><th style="width:130px">Τμήμα</th><th class="num">Γραμμή €</th>
       </tr></thead><tbody id="pmPoItemListTbl"></tbody></table></div>
       <div class="fr" style="grid-template-columns:1fr 1fr 1fr;gap:11px;margin-top:12px">
         <div class="fg"><label class="fl">Προμηθευτής</label><input class="fi" type="text" id="pmPoBatchSup" placeholder="π.χ. Εκτυπωτικά ΑΒΓ"></div>
@@ -1362,14 +1362,14 @@ tr.totals-row td{font-weight:700;background:var(--bg2);border-top:2px solid var(
         <th>PO#</th><th style="width:44px">Φωτο</th><th>Κωδικός</th><th>Περιγραφή</th><th>Outlet</th><th>Προμηθευτής</th>
         <th class="num">Παρ.</th><th class="num">Παραλ.</th><th class="num">Εκκρεμεί</th>
         <th style="width:90px">Τιμή €</th><th class="num">Κόστος €</th>
-        <th style="width:110px">Ημ/νία</th><th style="width:110px">Παράδοση</th><th>Status</th><th style="width:100px">Ενέργειες</th>
+        <th style="width:110px">Ημ/νία</th><th style="width:110px">Παράδοση</th><th style="width:130px">Τμήμα</th><th>Status</th><th style="width:100px">Ενέργειες</th>
       </tr></thead><tbody id="pmPoPendingTbl"></tbody></table></div>
     </div>
     <div class="card">
       <div class="stitle"><span><i class="ti ti-package-import"></i>Παραλήφθηκαν</span></div>
       <div class="tw"><table><thead><tr>
         <th>PO#</th><th style="width:44px">Φωτο</th><th>Κωδικός</th><th>Περιγραφή</th><th>Outlet</th><th>Προμηθευτής</th>
-        <th class="num">Ποσότητα</th><th class="num">Κόστος €</th><th>Ημ/νία</th><th>Status</th>
+        <th class="num">Ποσότητα</th><th class="num">Κόστος €</th><th>Ημ/νία</th><th style="width:130px">Τμήμα</th><th>Status</th>
       </tr></thead><tbody id="pmPoReceivedTbl"></tbody></table></div>
     </div>
   </div>
@@ -1428,7 +1428,7 @@ tr.totals-row td{font-weight:700;background:var(--bg2);border-top:2px solid var(
       <div class="tw"><table><thead><tr>
         <th style="width:46px">Φωτο</th><th>Κωδικός</th><th>Περιγραφή</th><th>Outlet</th>
         <th class="num">Αποθήκη</th><th class="num">Στα Outlets</th><th class="num">Σύνολο</th><th class="num">Par Stock</th>
-        <th style="width:90px">Ποσότητα</th><th style="width:100px">Τιμή €</th><th class="num">Γραμμή €</th>
+        <th style="width:90px">Ποσότητα</th><th style="width:100px">Τιμή €</th><th style="width:130px">Τμήμα</th><th class="num">Γραμμή €</th>
       </tr></thead><tbody id="farmPoItemListTbl"></tbody></table></div>
       <div class="fr" style="grid-template-columns:1fr 1fr 1fr;gap:11px;margin-top:12px">
         <div class="fg"><label class="fl">Προμηθευτής</label><input class="fi" type="text" id="farmPoBatchSup" placeholder="π.χ. Φαρμακείο ΑΒΓ"></div>
@@ -1449,14 +1449,14 @@ tr.totals-row td{font-weight:700;background:var(--bg2);border-top:2px solid var(
         <th>PO#</th><th style="width:44px">Φωτο</th><th>Κωδικός</th><th>Περιγραφή</th><th>Outlet</th><th>Προμηθευτής</th>
         <th class="num">Παρ.</th><th class="num">Παραλ.</th><th class="num">Εκκρεμεί</th>
         <th style="width:90px">Τιμή €</th><th class="num">Κόστος €</th>
-        <th style="width:110px">Ημ/νία</th><th style="width:110px">Παράδοση</th><th>Status</th><th style="width:100px">Ενέργειες</th>
+        <th style="width:110px">Ημ/νία</th><th style="width:110px">Παράδοση</th><th style="width:130px">Τμήμα</th><th>Status</th><th style="width:100px">Ενέργειες</th>
       </tr></thead><tbody id="farmPoPendingTbl"></tbody></table></div>
     </div>
     <div class="card">
       <div class="stitle"><span><i class="ti ti-package-import"></i>Παραλήφθηκαν</span></div>
       <div class="tw"><table><thead><tr>
         <th>PO#</th><th style="width:44px">Φωτο</th><th>Κωδικός</th><th>Περιγραφή</th><th>Outlet</th><th>Προμηθευτής</th>
-        <th class="num">Ποσότητα</th><th class="num">Κόστος €</th><th>Ημ/νία</th><th>Status</th>
+        <th class="num">Ποσότητα</th><th class="num">Κόστος €</th><th>Ημ/νία</th><th style="width:130px">Τμήμα</th><th>Status</th>
       </tr></thead><tbody id="farmPoReceivedTbl"></tbody></table></div>
     </div>
   </div>
@@ -1621,6 +1621,13 @@ tr.totals-row td{font-weight:700;background:var(--bg2);border-top:2px solid var(
           <option value="beach">Μόνο Beach Experience</option>
           <option value="farmacy">Μόνο Farmacy</option>
         </select>
+        <select id="poOverviewCostCenterFlt" class="fi" style="width:160px" onchange="rPOOverview()" title="Μόνο για Farmacy/Γραφική Ύλη — φιλτράρει κατά τμήμα">
+          <option value="">Όλα τα τμήματα</option>
+          <option value="service">Σέρβις</option>
+          <option value="kitchen">Κουζίνα</option>
+          <option value="beach">Beach Experience</option>
+          <option value="other">Λοιπά</option>
+        </select>
         <select id="poOverviewStatusFlt" onchange="rPOOverview()" style="height:36px;font-size:13px;padding:0 10px;border:1px solid var(--bdr2);border-radius:var(--r)">
           <option value="">Όλα τα status</option>
           <option value="any">📦 Έχουν παραγγελθεί</option>
@@ -1754,12 +1761,19 @@ tr.totals-row td{font-weight:700;background:var(--bg2);border-top:2px solid var(
           <option value="beach">Μόνο Beach Experience</option>
           <option value="farmacy">Μόνο Farmacy</option>
         </select>
+        <select id="poPendingCostCenterFlt" class="fi" style="width:160px" onchange="rPOPending()" title="Μόνο για Farmacy/Γραφική Ύλη — φιλτράρει κατά τμήμα">
+          <option value="">Όλα τα τμήματα</option>
+          <option value="service">Σέρβις</option>
+          <option value="kitchen">Κουζίνα</option>
+          <option value="beach">Beach Experience</option>
+          <option value="other">Λοιπά</option>
+        </select>
       </div>
       <div class="tw"><table><thead><tr>
         <th>PO#</th><th>Ημ/νία</th><th>Προμηθευτής</th><th style="width:42px">Φωτο</th>
         <th>Κωδικός</th><th>Outlets</th><th>Περιγραφή</th>
         <th class="num">Παρ.</th><th class="num" style="width:80px">Παραλ.</th><th class="num">Εκκρεμεί</th>
-        <th class="num" style="width:90px">Τιμή €</th><th class="num">Κόστος €</th><th style="width:130px">Αναμ. Παράδοση</th><th>Status</th><th></th>
+        <th class="num" style="width:90px">Τιμή €</th><th class="num">Κόστος €</th><th style="width:130px">Αναμ. Παράδοση</th><th style="width:130px">Τμήμα</th><th>Status</th><th></th>
       </tr></thead><tbody id="poPendingTbl"></tbody></table>
       </div>
     </div>
@@ -3605,6 +3619,25 @@ const BEACH_EXPERIENCE_OUTLET = 'Beach Experience';
 function itemIsBeachExperience(it){
   const beachOutlets = OUTLET_GROUPS.BEACH || [BEACH_EXPERIENCE_OUTLET];
   return itemOutlets(it).some(o=>beachOutlets.includes(o));
+}
+
+// Per-ORDER "which department is this for" tag — only set on Farmacy/Γραφική Ύλη orders,
+// since those items are themselves location-independent (no outlet assignment to infer this
+// from). Lets a single batch mix lines for different departments (e.g. medicine for Beach
+// Experience and medicine for the kitchen in the same submission).
+const COST_CENTER_LABELS = {service:'Σέρβις', kitchen:'Κουζίνα', beach:'Beach Experience', other:'Λοιπά'};
+function costCenterOptionsHtml(selected){
+  return '<option value="">— Τμήμα —</option>' + Object.entries(COST_CENTER_LABELS)
+    .map(([v,l])=>`<option value="${v}" ${selected===v?'selected':''}>${l}</option>`).join('');
+}
+function costCenterPill(cc){
+  return cc && COST_CENTER_LABELS[cc] ? `<span class="pill pg" style="font-size:10px">${COST_CENTER_LABELS[cc]}</span>` : '<span style="color:var(--txt2)">—</span>';
+}
+function setOrderCostCenter(orderId, value){
+  if(!isFB()) return;
+  const o = ST.orders.find(x=>x.id===orderId); if(!o) return;
+  o.costCenter = value;
+  sch();
 }
 function categoryOrdersSpent(category, year){
   return ST.orders.filter(o=>{
@@ -5778,12 +5811,13 @@ function rPOOverview(){
   // (nothing excluded) — so the dropdown only narrows anything down when a specific department
   // is actually picked, rather than redefining what "" means here.
   const deptFlt = document.getElementById('poOverviewDeptFlt')?.value||'';
+  const costCenterFlt = document.getElementById('poOverviewCostCenterFlt')?.value||'';
   const items = ST.items.filter(i=>{
     if(deptFlt && !itemMatchesDept(i, deptFlt)) return false;
     if(q && !fuzzyMatch(i.id,q) && !fuzzyMatch(i.desc,q) && !fuzzyMatch(i.cat,q)) return false;
     return true;
   }).map(i=>{
-    const itemOrders = ST.orders.filter(o=>o.itemId===i.id);
+    const itemOrders = ST.orders.filter(o=>o.itemId===i.id && (!costCenterFlt || (o.costCenter||'')===costCenterFlt));
     const ordQty = itemOrders.reduce((s,o)=>s+n(o.ordQty),0);
     const recQty = itemOrders.reduce((s,o)=>s+n(o.recQty||0),0);
     const fullyReceived = itemOrders.length>0 && ordQty>0 && recQty>=ordQty;
@@ -6146,8 +6180,10 @@ function orderMatchesDept(o, dept){
 }
 function rPOPending(){
   const deptFlt = document.getElementById('poPendingDeptFlt')?.value || '';
+  const costCenterFlt = document.getElementById('poPendingCostCenterFlt')?.value || '';
   const fi = ST.orders.filter(o=>{
     if(!(o.status==='Ordered'||o.status==='Partial')) return false;
+    if(costCenterFlt && (o.costCenter||'')!==costCenterFlt) return false;
     return orderMatchesDept(o, deptFlt);
   }).slice().reverse();
   document.getElementById('poPendingTbl').innerHTML = fi.map(o=>{
@@ -6172,6 +6208,7 @@ function rPOPending(){
       <td class="num" style="font-size:11.5px">${fe(o.cost)}</td>
       <td><input type="date" class="fi" style="height:30px;font-size:11.5px;padding:0 6px" value="${o.expectedDate||''}"
         onchange="setOrderDateField('${o.id}','expectedDate',this.value)"></td>
+      <td><select class="fi" style="height:30px;font-size:12px" onchange="setOrderCostCenter('${o.id}',this.value)">${costCenterOptionsHtml(o.costCenter||'')}</select></td>
       <td><span class="pill ${o.status==='Partial'?'pi':'pw'}">${o.status}</span></td>
       <td><div class="act-btns">
         <button class="btn bsm bo" onclick="confirmOrderReceive('${o.id}')" title="Έγκριση παραλαβής"><i class="ti ti-check"></i></button>
@@ -6179,7 +6216,7 @@ function rPOPending(){
         <button class="btn bsm br" onclick="cancelOrder('${o.id}')" title="Ακύρωση"><i class="ti ti-x"></i></button>
       </div></td>
     </tr>`;
-  }).join('') || '<tr><td colspan="15" class="es"><i class="ti ti-check"></i>Δεν υπάρχουν εκκρεμείς παραγγελίες</td></tr>';
+  }).join('') || '<tr><td colspan="16" class="es"><i class="ti ti-check"></i>Δεν υπάρχουν εκκρεμείς παραγγελίες</td></tr>';
 }
 
 function rPOReceived(){
@@ -8640,9 +8677,10 @@ function rPOPMItemList(){
         data-id="${i.id}" data-price="${n(i.price)}" oninput="updatePoPMSelCount()"></td>
       <td><input type="number" class="fi po-pm-price-input" style="height:30px;font-size:12px;text-align:right;width:85px" min="0" step="0.01" placeholder="${n(i.price).toFixed(2)}"
         data-id="${i.id}" oninput="updatePoPMSelCount()"></td>
+      <td><select class="fi po-pm-costcenter-select" style="height:30px;font-size:12px" data-id="${i.id}">${costCenterOptionsHtml('')}</select></td>
       <td class="num" id="pmlinetot_${i.id}" style="font-weight:700;color:var(--itxt);font-size:13px">—</td>
     </tr>`;
-  }).join('') || `<tr><td colspan="11" class="es">Κανένα αποτέλεσμα</td></tr>`;
+  }).join('') || `<tr><td colspan="12" class="es">Κανένα αποτέλεσμα</td></tr>`;
   updatePoPMSelCount();
 }
 
@@ -8687,6 +8725,7 @@ function submitPMBatchPO(){
   const seasonYear = autoSeasonYear(nd());
   const qtyInputs = document.querySelectorAll('.po-pm-qty-input');
   const priceInputs = document.querySelectorAll('.po-pm-price-input');
+  const costCenterInputs = document.querySelectorAll('.po-pm-costcenter-select');
   const lines = [];
   qtyInputs.forEach((inp,idx)=>{
     const qty = parseInt(inp.value);
@@ -8695,17 +8734,18 @@ function submitPMBatchPO(){
     const it = ST.items.find(i=>i.id===id); if(!it) return;
     const priceEl = priceInputs[idx];
     const price = parseFloat(priceEl?.value) || n(it.price);
-    lines.push({id, it, qty, price});
+    const costCenter = costCenterInputs[idx]?.value || '';
+    lines.push({id, it, qty, price, costCenter});
   });
   if(!lines.length){ toast('Βάλτε ποσότητα σε τουλάχιστον έναν κωδικό','warn'); return; }
   if(!confirm(`Υποβολή παραγγελίας γραφικής ύλης;\n${lines.length} κωδικοί\nΠρομηθευτής: ${sup||'—'}\n\n${lines.map(l=>`${l.id}: ${l.qty} τεμ. × €${l.price.toFixed(2)}`).join('\n')}`)) return;
   const batchId = 'PB-'+(++ST._pbc);
-  lines.forEach(({id,it,qty,price})=>{
+  lines.forEach(({id,it,qty,price,costCenter})=>{
     const poId = 'PO-'+(++ST._poc);
     ST.orders.push({
       id:poId, itemId:id, desc:it.desc||'',
       supplier:sup||it.supplier||'', ordQty:qty, recQty:0,
-      price, cost:qty*price, expectedDate:date, date:nd(), status:'Ordered', seasonYear, batchId
+      price, cost:qty*price, expectedDate:date, date:nd(), status:'Ordered', seasonYear, batchId, costCenter
     });
     // Same per-item status update the equipment order flow already does — without it, the
     // "Νέα Παραγγελία" status column (and the "Need/Pending/Received" status filter) can't tell
@@ -8719,6 +8759,7 @@ function submitPMBatchPO(){
   });
   sch();
   document.querySelectorAll('.po-pm-qty-input,.po-pm-price-input').forEach(inp=>inp.value='');
+  document.querySelectorAll('.po-pm-costcenter-select').forEach(sel=>sel.value='');
   updatePoPMSelCount();
   toast(`Παραγγελία γραφικής ύλης υποβλήθηκε! ${lines.length} κωδικοί ✓`);
   rPOPMPending();
@@ -8746,6 +8787,7 @@ function rPOPMPending(){
         onchange="setOrderDateField('${o.id}','date',this.value)"></td>
       <td><input type="date" class="fi" style="height:30px;font-size:11.5px;padding:0 6px" value="${o.expectedDate||''}"
         onchange="setOrderDateField('${o.id}','expectedDate',this.value)"></td>
+      <td><select class="fi" style="height:30px;font-size:12px" onchange="setOrderCostCenter('${o.id}',this.value)">${costCenterOptionsHtml(o.costCenter||'')}</select></td>
       <td><span class="pill ${o.status==='Partial'?'pi':'pw'}">${o.status}</span></td>
       <td><div class="act-btns">
         <button class="btn bsm bo" onclick="receiveOrder('${o.id}');rPOPM()" title="Παραλαβή"><i class="ti ti-package-import"></i></button>
@@ -8753,7 +8795,7 @@ function rPOPMPending(){
         <button class="btn bsm br" onclick="cancelOrder('${o.id}');rPOPM()" title="Ακύρωση"><i class="ti ti-x"></i></button>
       </div></td>
     </tr>`;
-  }).join('') || '<tr><td colspan="14" class="es"><i class="ti ti-check"></i>Δεν υπάρχουν εκκρεμείς παραγγελίες</td></tr>';
+  }).join('') || '<tr><td colspan="15" class="es"><i class="ti ti-check"></i>Δεν υπάρχουν εκκρεμείς παραγγελίες</td></tr>';
 }
 
 function rPOPMReceived(){
@@ -8770,9 +8812,10 @@ function rPOPMReceived(){
       <td class="num" style="color:var(--otxt);font-weight:600">${fm(o.recQty||o.ordQty)}</td>
       <td class="num" style="font-size:11.5px">${fe(o.cost)}</td>
       <td style="font-size:11px;white-space:nowrap">${o.date||''}</td>
+      <td>${costCenterPill(o.costCenter)}</td>
       <td><span class="pill po">Received ✓</span></td>
     </tr>`;
-  }).join('') || '<tr><td colspan="10" class="es"><i class="ti ti-package-import"></i>Δεν υπάρχουν παραλαβές ακόμα</td></tr>';
+  }).join('') || '<tr><td colspan="11" class="es"><i class="ti ti-package-import"></i>Δεν υπάρχουν παραλαβές ακόμα</td></tr>';
 }
 
 // ══════════════════════════════════════════════════════
@@ -8920,9 +8963,10 @@ function rPOFarmItemList(){
         data-id="${i.id}" data-price="${n(i.price)}" oninput="updatePoFarmSelCount()"></td>
       <td><input type="number" class="fi po-farm-price-input" style="height:30px;font-size:12px;text-align:right;width:85px" min="0" step="0.01" placeholder="${n(i.price).toFixed(2)}"
         data-id="${i.id}" oninput="updatePoFarmSelCount()"></td>
+      <td><select class="fi po-farm-costcenter-select" style="height:30px;font-size:12px" data-id="${i.id}">${costCenterOptionsHtml('')}</select></td>
       <td class="num" id="farmlinetot_${i.id}" style="font-weight:700;color:var(--itxt);font-size:13px">—</td>
     </tr>`;
-  }).join('') || `<tr><td colspan="11" class="es">Κανένα αποτέλεσμα</td></tr>`;
+  }).join('') || `<tr><td colspan="12" class="es">Κανένα αποτέλεσμα</td></tr>`;
   updatePoFarmSelCount();
 }
 
@@ -8967,6 +9011,7 @@ function submitFarmBatchPO(){
   const seasonYear = autoSeasonYear(nd());
   const qtyInputs = document.querySelectorAll('.po-farm-qty-input');
   const priceInputs = document.querySelectorAll('.po-farm-price-input');
+  const costCenterInputs = document.querySelectorAll('.po-farm-costcenter-select');
   const lines = [];
   qtyInputs.forEach((inp,idx)=>{
     const qty = parseInt(inp.value);
@@ -8975,17 +9020,18 @@ function submitFarmBatchPO(){
     const it = ST.items.find(i=>i.id===id); if(!it) return;
     const priceEl = priceInputs[idx];
     const price = parseFloat(priceEl?.value) || n(it.price);
-    lines.push({id, it, qty, price});
+    const costCenter = costCenterInputs[idx]?.value || '';
+    lines.push({id, it, qty, price, costCenter});
   });
   if(!lines.length){ toast('Βάλτε ποσότητα σε τουλάχιστον έναν κωδικό','warn'); return; }
   if(!confirm(`Υποβολή παραγγελίας Farmacy;\n${lines.length} κωδικοί\nΠρομηθευτής: ${sup||'—'}\n\n${lines.map(l=>`${l.id}: ${l.qty} τεμ. × €${l.price.toFixed(2)}`).join('\n')}`)) return;
   const batchId = 'FB-'+(++ST._pbc);
-  lines.forEach(({id,it,qty,price})=>{
+  lines.forEach(({id,it,qty,price,costCenter})=>{
     const poId = 'PO-'+(++ST._poc);
     ST.orders.push({
       id:poId, itemId:id, desc:it.desc||'',
       supplier:sup||it.supplier||'', ordQty:qty, recQty:0,
-      price, cost:qty*price, expectedDate:date, date:nd(), status:'Ordered', seasonYear, batchId
+      price, cost:qty*price, expectedDate:date, date:nd(), status:'Ordered', seasonYear, batchId, costCenter
     });
     if(!ST.poItemStatus) ST.poItemStatus = {};
     ST.poItemStatus[id] = {
@@ -8996,6 +9042,7 @@ function submitFarmBatchPO(){
   });
   sch();
   document.querySelectorAll('.po-farm-qty-input,.po-farm-price-input').forEach(inp=>inp.value='');
+  document.querySelectorAll('.po-farm-costcenter-select').forEach(sel=>sel.value='');
   updatePoFarmSelCount();
   toast(`Παραγγελία Farmacy υποβλήθηκε! ${lines.length} κωδικοί ✓`);
   rPOFarmPending();
@@ -9023,6 +9070,7 @@ function rPOFarmPending(){
         onchange="setOrderDateField('${o.id}','date',this.value)"></td>
       <td><input type="date" class="fi" style="height:30px;font-size:11.5px;padding:0 6px" value="${o.expectedDate||''}"
         onchange="setOrderDateField('${o.id}','expectedDate',this.value)"></td>
+      <td><select class="fi" style="height:30px;font-size:12px" onchange="setOrderCostCenter('${o.id}',this.value)">${costCenterOptionsHtml(o.costCenter||'')}</select></td>
       <td><span class="pill ${o.status==='Partial'?'pi':'pw'}">${o.status}</span></td>
       <td><div class="act-btns">
         <button class="btn bsm bo" onclick="receiveOrder('${o.id}');rPOFarm()" title="Παραλαβή"><i class="ti ti-package-import"></i></button>
@@ -9030,7 +9078,7 @@ function rPOFarmPending(){
         <button class="btn bsm br" onclick="cancelOrder('${o.id}');rPOFarm()" title="Ακύρωση"><i class="ti ti-x"></i></button>
       </div></td>
     </tr>`;
-  }).join('') || '<tr><td colspan="14" class="es"><i class="ti ti-check"></i>Δεν υπάρχουν εκκρεμείς παραγγελίες</td></tr>';
+  }).join('') || '<tr><td colspan="15" class="es"><i class="ti ti-check"></i>Δεν υπάρχουν εκκρεμείς παραγγελίες</td></tr>';
 }
 
 function rPOFarmReceived(){
@@ -9047,9 +9095,10 @@ function rPOFarmReceived(){
       <td class="num" style="color:var(--otxt);font-weight:600">${fm(o.recQty||o.ordQty)}</td>
       <td class="num" style="font-size:11.5px">${fe(o.cost)}</td>
       <td style="font-size:11px;white-space:nowrap">${o.date||''}</td>
+      <td>${costCenterPill(o.costCenter)}</td>
       <td><span class="pill po">Received ✓</span></td>
     </tr>`;
-  }).join('') || '<tr><td colspan="10" class="es"><i class="ti ti-package-import"></i>Δεν υπάρχουν παραλαβές ακόμα</td></tr>';
+  }).join('') || '<tr><td colspan="11" class="es"><i class="ti ti-package-import"></i>Δεν υπάρχουν παραλαβές ακόμα</td></tr>';
 }
 
 // ── "Απογραφή Λινών" report tab — a season-wide analytics view across all outlets,
