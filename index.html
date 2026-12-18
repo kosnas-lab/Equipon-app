@@ -3003,6 +3003,10 @@ function applyRoleUI(){
   ['niOutBars','niOutRest','niOutStaff','niOutOther'].forEach(id=>{
     const el = document.getElementById(id); if(el) el.style.display = fb ? 'flex' : 'none';
   });
+  // The Beach group link is also shown to the Beach Experience login itself (it covers that
+  // login's own 8 outlets) — but hidden from every other outlet login, same as the rest above.
+  const niOutBeach = document.getElementById('niOutBeach');
+  if(niOutBeach) niOutBeach.style.display = (fb || isBeachOutletLogin()) ? 'flex' : 'none';
   // Outlet manager sub-links: "My Outlet" and "Staff Restaurant"
   const niMyOutlet = document.getElementById('niMyOutlet');
   const niStaffRest = document.getElementById('niStaffRest');
