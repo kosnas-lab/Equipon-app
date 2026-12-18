@@ -1490,6 +1490,20 @@ tr.totals-row td{font-weight:700;background:var(--bg2);border-top:2px solid var(
 </div>
 </div>
 
+<!-- MODAL: CHARGE EQUIPMENT TO OUTLET (Beach Experience login) -->
+<div class="mov" id="equipChargeModal">
+<div class="modal" style="max-width:440px">
+  <div class="mhdr"><h2><i class="ti ti-truck-delivery" style="margin-right:7px"></i>Χρέωση σε Outlet</h2><button class="btn bsm" onclick="cm('equipChargeModal')"><i class="ti ti-x"></i></button></div>
+  <div class="stk-info" id="equipChargeInfo">—</div>
+  <div class="fg"><label class="fl">Outlet</label><select class="fi" id="equipChargeOutlet"></select></div>
+  <div class="fg"><label class="fl">Ποσότητα</label><input class="fi" type="number" id="equipChargeQty" value="1" min="1"></div>
+  <div style="display:flex;gap:8px;justify-content:flex-end">
+    <button class="btn" onclick="cm('equipChargeModal')">Άκυρο</button>
+    <button class="btn bi" onclick="doEquipCharge()"><i class="ti ti-check"></i>Χρέωση σε Outlet</button>
+  </div>
+</div>
+</div>
+
 <!-- LOANER HISTORY MODAL -->
 <div id="loanerHistoryModal" class="mov" onclick="if(event.target===this)cm('loanerHistoryModal')">
   <div class="modal" style="max-width:760px;width:95%">
@@ -2969,7 +2983,13 @@ function applyRoleUI(){
   document.getElementById('niMovlog').style.display = fb ? 'flex' : 'none';
   document.getElementById('niDamages').style.display = fb ? 'flex' : 'none';
   document.getElementById('niSettings').style.display = fb ? 'flex' : 'none';
-  document.getElementById('niInventory').style.display = fb ? 'flex' : 'none';
+  document.getElementById('niInventory').style.display = (fb || isBeachOutletLogin()) ? 'flex' : 'none';
+  // Beach Experience login only gets the plain item list — Health Score and Deleted Equipment
+  // cover the whole hotel's equipment and are out of its scope.
+  const invTabHealth = document.getElementById('invTabHealth');
+  if(invTabHealth) invTabHealth.style.display = fb ? '' : 'none';
+  const invTabDeleted = document.getElementById('invTabDeleted');
+  if(invTabDeleted) invTabDeleted.style.display = fb ? '' : 'none';
   document.getElementById('niWarehouse').style.display = fb ? 'flex' : 'none';
   document.getElementById('niWhCount').style.display = fb ? 'flex' : 'none';
   // Hide group sub-links (FB only) and show outlet-specific links for outlet managers
@@ -3019,11 +3039,15 @@ function applyRoleUI(){
   }
   // View-only banner
   const banner = document.getElementById('viewOnlyBanner');
-  if(isOutlet()){
+  if(isBeachOutletLogin()){
+    banner.innerHTML = `<div class="view-only-banner"><i class="ti ti-eye"></i>Σύνδεση ως <b>Beach Experience</b> — Προβολή Inventory (Beach + Farmacy) και χρέωση αποθέματος στα δικά σας outlets. Δεν μπορείτε να κάνετε παραγγελίες εξοπλισμού.</div>`;
+  } else if(isOutlet()){
     banner.innerHTML = `<div class="view-only-banner"><i class="ti ti-eye"></i>Σύνδεση ως <b>${SESSION.outlet}</b> — Προβολή μόνο. Μπορείτε να υποβάλλετε αιτήματα εξοπλισμού στην ενότητα "Requests".</div>`;
   } else banner.innerHTML='';
   const invBanner = document.getElementById('invViewBanner');
-  if(invBanner) invBanner.innerHTML = isOutlet() ? `<div class="view-only-banner"><i class="ti ti-eye"></i>Προβολή μόνο — δεν μπορείτε να επεξεργαστείτε δεδομένα</div>` : '';
+  if(invBanner) invBanner.innerHTML = isBeachOutletLogin()
+    ? `<div class="view-only-banner"><i class="ti ti-truck-delivery"></i>Εμφανίζονται μόνο κωδικοί Beach Experience &amp; Farmacy. Μπορείτε να χρεώσετε ποσότητες στα δικά σας outlets.</div>`
+    : isOutlet() ? `<div class="view-only-banner"><i class="ti ti-eye"></i>Προβολή μόνο — δεν μπορείτε να επεξεργαστείτε δεδομένα</div>` : '';
   // Outlets screen: hide filters for outlet managers, show their outlet + Staff (if applicable)
   const outFilters = document.getElementById('outFilters');
   if(outFilters) outFilters.style.display = fb ? 'flex' : 'none';
@@ -3206,12 +3230,16 @@ function outletOwnerLabel(it){
   }).join(' ');
 }
 
-// Shows stock per outlet — includes assigned outlets with qty=0 (dimmed) so you can see who uses the item
-function outletStockBreakdown(it){
+// Shows stock per outlet — includes assigned outlets with qty=0 (dimmed) so you can see who uses the item.
+// allowedOutlets (optional): restricts the breakdown to only these outlets — used for the
+// Beach Experience login, so a Farmacy item historically charged to a non-Beach outlet never
+// leaks that outlet's name/quantity to a session scoped to just the Beach outlets.
+function outletStockBreakdown(it, allowedOutlets){
   const assigned  = itemOutlets(it); // outlets explicitly assigned to this item
   const withStock = OUTLETS_NO_WH().filter(o=>outletQty(it.id,o)>0);
   // Union: all outlets that either have stock OR are assigned
-  const relevant  = [...new Set([...withStock, ...assigned])];
+  let relevant  = [...new Set([...withStock, ...assigned])];
+  if(allowedOutlets) relevant = relevant.filter(o=>allowedOutlets.includes(o));
   if(!relevant.length) return '<span style="color:var(--txt2);font-size:11px">—</span>';
   const colorMap  = {BARS:'pi',RESTAURANTS:'po',STAFF:'pg',OTHER:'pw'};
   return relevant.map(o=>{
@@ -3455,7 +3483,7 @@ function savePhUsage(){
 function go(id, el){
   // Block edit-only screens for outlet managers
   const fbOnly = ['movlog','damages','settings','yearhist','invoices','inventory','priceanalysis','warehouse','whcount','procurement','counthistory','orderhistory','reqhistory','linens','pm','farmacy'];
-  if(isOutlet() && fbOnly.includes(id)){ toast('Δεν έχετε πρόσβαση','warn'); return; }
+  if(isOutlet() && fbOnly.includes(id) && !(id==='inventory' && isBeachOutletLogin())){ toast('Δεν έχετε πρόσβαση','warn'); return; }
   document.querySelectorAll('.sc').forEach(s=>s.classList.remove('on'));
   document.querySelectorAll('.ni').forEach(n=>n.classList.remove('active'));
   document.getElementById('sc-'+id).classList.add('on');
@@ -3641,6 +3669,13 @@ function itemIsBeachExperience(it){
   const beachOutlets = OUTLET_GROUPS.BEACH || [BEACH_EXPERIENCE_OUTLET];
   return itemOutlets(it).some(o=>beachOutlets.includes(o));
 }
+
+// The "Beach Experience" outlet login is a scoped mini-F&B-manager: unlike every other
+// outlet login (strictly view-only + Requests), it can see Inventory filtered to its own
+// items and charge stock directly to its own 8 outlets, without going through Procurement
+// or the approval/Requests workflow.
+function isBeachOutletLogin(){ return isOutlet() && SESSION.outlet === BEACH_EXPERIENCE_OUTLET; }
+function canDirectCharge(){ return isFB() || isBeachOutletLogin(); }
 
 // Per-ORDER "which department is this for" tag — only set on Farmacy/Γραφική Ύλη orders,
 // since those items are themselves location-independent (no outlet assignment to infer this
@@ -4561,8 +4596,12 @@ function rInv(){
   const sectionFlt = document.getElementById('invSectionFlt')?.value || '';
   const flt = document.getElementById('invFlt').value;
   const mealFlt = document.getElementById('invMealFlt')?.value || '';
+  const beachLogin = isBeachOutletLogin();
   let fi = ST.items.filter(i=>{
-    if(i.isLinen || i.isPM || i.isFarmacy) return false;
+    // Beach Experience login: scoped to its own equipment (dept='beach' already excludes
+    // Linen/PM/Farmacy) plus all Farmacy items — everyone else keeps the plain-equipment-only list.
+    if(beachLogin){ if(!(itemMatchesDept(i,'beach') || i.isFarmacy)) return false; }
+    else if(i.isLinen || i.isPM || i.isFarmacy) return false;
     if(q && !fuzzyMatch(i.id,q) && !fuzzyMatch(i.desc,q) && !fuzzyMatch(i.supplier,q) && !fuzzyMatch(i.alias,q) && !fuzzyMatch(i.invoiceName,q) && !fuzzyMatch(i.supplierCode,q)) return false;
     if(cat && i.cat!==cat) return false;
     if(outF && !itemOutlets(i).includes(outF)) return false;
@@ -4594,6 +4633,8 @@ function rInv(){
         <button class="btn bsm ${itemInvoiceCount(i.id)>0?'bi':'br'}" onclick="goToItemInvoices('${i.id}')" title="${itemInvoiceCount(i.id)>0?'Τιμολόγια αυτού του κωδικού ('+itemInvoiceCount(i.id)+')':'⚠ Δεν έχουν περαστεί τιμολόγια για αυτόν τον κωδικό'}"><i class="ti ti-receipt"></i></button>
         <button class="btn bsm bw" onclick="openEdit('${i.id}')" title="Επεξεργασία"><i class="ti ti-dots"></i></button>
         <button class="btn bsm br" onclick="deleteItem('${i.id}')" title="Διαγραφή"><i class="ti ti-x"></i></button>
+      </div>` : beachLogin ? `<div class="act-btns">
+        <button class="btn bsm bi" onclick="${i.isFarmacy?`openFarmCharge('${i.id}')`:`openEquipCharge('${i.id}')`}" title="Χρέωση σε outlet"><i class="ti ti-truck-delivery"></i></button>
       </div>` : '';
     return `<tr style="${inactive?'opacity:.5':''}">
       <td class="num" style="font-size:11px;color:var(--txt2)">${idx+1}</td>
@@ -4601,7 +4642,7 @@ function rInv(){
       <td><code style="font-size:11px;background:var(--bg2);padding:2px 6px;border-radius:4px;font-weight:600">${i.id}</code></td>
       <td style="max-width:170px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap" title="${i.desc}${i.alias?' · '+i.alias:''}${i.invoiceName?' · Τιμολόγιο: '+i.invoiceName:''}${i.supplierCode?' · Κωδ. Προμηθευτή: '+i.supplierCode:''}">${i.desc}${i.alias?`<div style="font-size:10.5px;color:var(--txt2);overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${i.alias}</div>`:''}${i.invoiceName?`<div style="font-size:10.5px;color:var(--itxt);overflow:hidden;text-overflow:ellipsis;white-space:nowrap"><i class="ti ti-receipt" style="font-size:10px"></i> ${i.invoiceName}</div>`:''}${i.supplierCode?`<div style="font-size:10.5px;color:var(--txt2);overflow:hidden;text-overflow:ellipsis;white-space:nowrap"><i class="ti ti-barcode" style="font-size:10px"></i> ${i.supplierCode}</div>`:''}</td>
       <td><span class="pill pg" style="font-size:10px">${i.cat}</span> ${mealPeriodBadge(i)}</td>
-      <td>${outletStockBreakdown(i)}</td>
+      <td>${outletStockBreakdown(i, beachLogin ? OUTLET_GROUPS.BEACH : null)}</td>
       <td class="num" style="font-weight:600">${fm(whQ)}${isFB() ? ` <button class="btn bsm bw" style="height:20px;width:20px;padding:0;vertical-align:middle" onclick="directEditWarehouseQty('${i.id}')" title="Άμεση διόρθωση ποσότητας αποθήκης"><i class="ti ti-pencil" style="font-size:10px"></i></button>` : ''}</td>
       <td class="num">${fm(outQ)}</td>
       <td class="num" style="color:var(--itxt);font-weight:600">${charged>0?fm(charged):'<span style="color:var(--txt2)">—</span>'}</td>
@@ -8924,28 +8965,66 @@ function rFarmacy(){
 
 let _farmChargeItemId = null;
 function openFarmCharge(itemId){
-  if(!isFB()){ toast('Δεν έχετε πρόσβαση','warn'); return; }
+  if(!canDirectCharge()){ toast('Δεν έχετε πρόσβαση','warn'); return; }
   const it = ST.items.find(i=>i.id===itemId); if(!it) return;
   _farmChargeItemId = itemId;
   const sel = document.getElementById('farmChargeOutlet');
-  sel.innerHTML = Object.entries(OUTLET_GROUPS).map(([g,os])=>`<optgroup label="${g}">${os.map(o=>`<option>${o}</option>`).join('')}</optgroup>`).join('');
+  // Beach Experience login can only charge Farmacy stock to its own 8 outlets — F&B Manager keeps the full list.
+  sel.innerHTML = isBeachOutletLogin()
+    ? (OUTLET_GROUPS.BEACH||[]).map(o=>`<option>${o}</option>`).join('')
+    : Object.entries(OUTLET_GROUPS).map(([g,os])=>`<optgroup label="${g}">${os.map(o=>`<option>${o}</option>`).join('')}</optgroup>`).join('');
   document.getElementById('farmChargeQty').value = 1;
   document.getElementById('farmChargeInfo').innerHTML = `<b>${itemId}</b> — ${it.desc||''} &nbsp;|&nbsp; <b>Αποθήκη:</b> ${fm(wh(itemId))} τεμ.`;
   om('farmChargeModal');
 }
 function doFarmCharge(){
-  if(!isFB()) return;
+  if(!canDirectCharge()) return;
   const itemId = _farmChargeItemId;
   const it = ST.items.find(i=>i.id===itemId); if(!it) return;
   const outlet = document.getElementById('farmChargeOutlet').value;
+  if(isBeachOutletLogin() && !(OUTLET_GROUPS.BEACH||[]).includes(outlet)){ toast('Δεν έχετε πρόσβαση σε αυτό το outlet','warn'); return; }
   const qty = parseInt(document.getElementById('farmChargeQty').value)||0;
   if(qty<1){ toast('Βάλτε ποσότητα > 0','warn'); return; }
   const avail = wh(itemId);
   if(qty>avail){ toast(`Ανεπαρκές απόθεμα αποθήκης: ${fm(avail)} τεμ.`,'warn'); return; }
   ST.movements.push({_n:ST.movements.length+1, itemId, desc:it.desc||'',
     type:'Outlet Charge', from:'Warehouse', to:outlet, qty,
-    price:n(it.price), date:nd(), user:'F&B Manager', note:'Χρέωση Farmacy από αποθήκη'});
+    price:n(it.price), date:nd(), user:isFB()?'F&B Manager':SESSION.outlet, note:'Χρέωση Farmacy από αποθήκη'});
   sch(); cm('farmChargeModal');
+  toast(`${itemId}: χρεώθηκαν ${qty} τεμ. στο ${outlet} ✓`);
+  refreshCurrent(); badges();
+}
+
+// Equipment charge-to-outlet — the Beach Experience login's way of moving its own stock
+// (sun loungers, Beach Experience equipment, etc.) from Warehouse straight to one of its
+// own 8 outlets, with no approval/Requests step. No other outlet login can reach this.
+let _equipChargeItemId = null;
+function openEquipCharge(itemId){
+  if(!canDirectCharge()){ toast('Δεν έχετε πρόσβαση','warn'); return; }
+  const it = ST.items.find(i=>i.id===itemId); if(!it) return;
+  _equipChargeItemId = itemId;
+  const sel = document.getElementById('equipChargeOutlet');
+  sel.innerHTML = isBeachOutletLogin()
+    ? (OUTLET_GROUPS.BEACH||[]).map(o=>`<option>${o}</option>`).join('')
+    : Object.entries(OUTLET_GROUPS).map(([g,os])=>`<optgroup label="${g}">${os.map(o=>`<option>${o}</option>`).join('')}</optgroup>`).join('');
+  document.getElementById('equipChargeQty').value = 1;
+  document.getElementById('equipChargeInfo').innerHTML = `<b>${itemId}</b> — ${it.desc||''} &nbsp;|&nbsp; <b>Αποθήκη:</b> ${fm(wh(itemId))} τεμ.`;
+  om('equipChargeModal');
+}
+function doEquipCharge(){
+  if(!canDirectCharge()) return;
+  const itemId = _equipChargeItemId;
+  const it = ST.items.find(i=>i.id===itemId); if(!it) return;
+  const outlet = document.getElementById('equipChargeOutlet').value;
+  if(isBeachOutletLogin() && !(OUTLET_GROUPS.BEACH||[]).includes(outlet)){ toast('Δεν έχετε πρόσβαση σε αυτό το outlet','warn'); return; }
+  const qty = parseInt(document.getElementById('equipChargeQty').value)||0;
+  if(qty<1){ toast('Βάλτε ποσότητα > 0','warn'); return; }
+  const avail = wh(itemId);
+  if(qty>avail){ toast(`Ανεπαρκές απόθεμα αποθήκης: ${fm(avail)} τεμ.`,'warn'); return; }
+  ST.movements.push({_n:ST.movements.length+1, itemId, desc:it.desc||'',
+    type:'Outlet Charge', from:'Warehouse', to:outlet, qty,
+    price:n(it.price), date:nd(), user:isFB()?'F&B Manager':SESSION.outlet, note:'Χρέωση εξοπλισμού από αποθήκη'});
+  sch(); cm('equipChargeModal');
   toast(`${itemId}: χρεώθηκαν ${qty} τεμ. στο ${outlet} ✓`);
   refreshCurrent(); badges();
 }
