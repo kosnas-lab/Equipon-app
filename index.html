@@ -2913,7 +2913,13 @@ function switchLoginTab(tab){
 
 function populateLoginOutlets(){
   const sel = document.getElementById('outLoginSel');
-  sel.innerHTML = Object.entries(OUTLET_GROUPS).map(([g,os])=>`<optgroup label="${g}">${os.map(o=>`<option>${o}</option>`).join('')}</optgroup>`).join('');
+  // The Beach Experience group logs in as a single scoped account — its 7 sub-locations
+  // (Main Pool — Beach Experience, etc.) are charge targets, not separate logins, so they
+  // never appear in this list; only the general "Beach Experience" entry is selectable.
+  sel.innerHTML = Object.entries(OUTLET_GROUPS).map(([g,os])=>{
+    const list = g==='BEACH' ? os.filter(o=>o===BEACH_EXPERIENCE_OUTLET) : os;
+    return `<optgroup label="${g}">${list.map(o=>`<option>${o}</option>`).join('')}</optgroup>`;
+  }).join('');
 }
 
 function doLogin(){
