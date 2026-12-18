@@ -1398,6 +1398,7 @@ tr.totals-row td{font-weight:700;background:var(--bg2);border-top:2px solid var(
 
 <!-- FARMACY -->
 <div id="sc-farmacy" class="sc">
+  <div id="farmViewBanner"></div>
   <div style="display:flex;gap:6px;margin-bottom:12px">
     <button class="btn bi" id="farmTabList" onclick="switchFarmTab('list')"><i class="ti ti-list"></i>Κατάλογος</button>
     <button class="btn" id="farmTabOrders" onclick="switchFarmTab('orders')"><i class="ti ti-shopping-cart"></i>Παραγγελίες</button>
@@ -1406,7 +1407,7 @@ tr.totals-row td{font-weight:700;background:var(--bg2);border-top:2px solid var(
     <div class="srow">
       <input type="text" id="farmQ" placeholder="🔍  Κωδικός, περιγραφή, προμηθευτής..." oninput="rFarmacy()">
       <select id="farmOutFlt" onchange="rFarmacy()"><option value="">Όλα τα Outlets</option></select>
-      <button class="btn bi" onclick="openAddFarmacy()"><i class="ti ti-plus"></i>Νέος Κωδικός</button>
+      <button class="btn bi" id="farmBtnAddCode" onclick="openAddFarmacy()"><i class="ti ti-plus"></i>Νέος Κωδικός</button>
     </div>
     <div class="card">
       <div class="stitle"><span><i class="ti ti-first-aid-kit"></i>Σύνοψη Farmacy</span></div>
@@ -3026,8 +3027,14 @@ function applyRoleUI(){
   if(niLinens) niLinens.style.display = fb ? 'flex' : 'none';
   const niPM = document.getElementById('niPM');
   if(niPM) niPM.style.display = fb ? 'flex' : 'none';
+  // Beach Experience login also gets Farmacy — its own category to view stock and charge
+  // quantities to its own outlets, same pattern as the equipment it manages via Inventory.
   const niFarmacy = document.getElementById('niFarmacy');
-  if(niFarmacy) niFarmacy.style.display = fb ? 'flex' : 'none';
+  if(niFarmacy) niFarmacy.style.display = (fb || isBeachOutletLogin()) ? 'flex' : 'none';
+  const farmTabOrders = document.getElementById('farmTabOrders');
+  if(farmTabOrders) farmTabOrders.style.display = fb ? '' : 'none';
+  const farmBtnAddCode = document.getElementById('farmBtnAddCode');
+  if(farmBtnAddCode) farmBtnAddCode.style.display = fb ? '' : 'none';
   const niPriceAnalysis = document.getElementById('niPriceAnalysis');
   if(niPriceAnalysis) niPriceAnalysis.style.display = fb ? 'flex' : 'none';
   const niOrderHistory = document.getElementById('niOrderHistory');
@@ -3046,14 +3053,18 @@ function applyRoleUI(){
   // View-only banner
   const banner = document.getElementById('viewOnlyBanner');
   if(isBeachOutletLogin()){
-    banner.innerHTML = `<div class="view-only-banner"><i class="ti ti-eye"></i>Σύνδεση ως <b>Beach Experience</b> — Προβολή Inventory (Beach + Farmacy) και χρέωση αποθέματος στα δικά σας outlets. Δεν μπορείτε να κάνετε παραγγελίες εξοπλισμού.</div>`;
+    banner.innerHTML = `<div class="view-only-banner"><i class="ti ti-eye"></i>Σύνδεση ως <b>Beach Experience</b> — Προβολή Inventory &amp; Farmacy και χρέωση αποθέματος στα δικά σας outlets. Δεν μπορείτε να κάνετε παραγγελίες εξοπλισμού.</div>`;
   } else if(isOutlet()){
     banner.innerHTML = `<div class="view-only-banner"><i class="ti ti-eye"></i>Σύνδεση ως <b>${SESSION.outlet}</b> — Προβολή μόνο. Μπορείτε να υποβάλλετε αιτήματα εξοπλισμού στην ενότητα "Requests".</div>`;
   } else banner.innerHTML='';
   const invBanner = document.getElementById('invViewBanner');
   if(invBanner) invBanner.innerHTML = isBeachOutletLogin()
-    ? `<div class="view-only-banner"><i class="ti ti-truck-delivery"></i>Εμφανίζονται μόνο κωδικοί Beach Experience &amp; Farmacy. Μπορείτε να χρεώσετε ποσότητες στα δικά σας outlets.</div>`
+    ? `<div class="view-only-banner"><i class="ti ti-truck-delivery"></i>Εμφανίζονται μόνο κωδικοί Beach Experience. Μπορείτε να χρεώσετε ποσότητες στα δικά σας outlets. (Το Farmacy έχει δική του ενότητα στο μενού.)</div>`
     : isOutlet() ? `<div class="view-only-banner"><i class="ti ti-eye"></i>Προβολή μόνο — δεν μπορείτε να επεξεργαστείτε δεδομένα</div>` : '';
+  const farmViewBanner = document.getElementById('farmViewBanner');
+  if(farmViewBanner) farmViewBanner.innerHTML = isBeachOutletLogin()
+    ? `<div class="view-only-banner"><i class="ti ti-truck-delivery"></i>Μπορείτε να χρεώσετε ποσότητες Farmacy στα δικά σας outlets. Δεν μπορείτε να κάνετε παραγγελίες.</div>`
+    : '';
   // Outlets screen: hide filters for outlet managers, show their outlet + Staff (if applicable)
   const outFilters = document.getElementById('outFilters');
   if(outFilters) outFilters.style.display = fb ? 'flex' : 'none';
@@ -3489,7 +3500,8 @@ function savePhUsage(){
 function go(id, el){
   // Block edit-only screens for outlet managers
   const fbOnly = ['movlog','damages','settings','yearhist','invoices','inventory','priceanalysis','warehouse','whcount','procurement','counthistory','orderhistory','reqhistory','linens','pm','farmacy'];
-  if(isOutlet() && fbOnly.includes(id) && !(id==='inventory' && isBeachOutletLogin())){ toast('Δεν έχετε πρόσβαση','warn'); return; }
+  const beachAllowedScreens = ['inventory','farmacy'];
+  if(isOutlet() && fbOnly.includes(id) && !(beachAllowedScreens.includes(id) && isBeachOutletLogin())){ toast('Δεν έχετε πρόσβαση','warn'); return; }
   document.querySelectorAll('.sc').forEach(s=>s.classList.remove('on'));
   document.querySelectorAll('.ni').forEach(n=>n.classList.remove('active'));
   document.getElementById('sc-'+id).classList.add('on');
@@ -4604,9 +4616,10 @@ function rInv(){
   const mealFlt = document.getElementById('invMealFlt')?.value || '';
   const beachLogin = isBeachOutletLogin();
   let fi = ST.items.filter(i=>{
-    // Beach Experience login: scoped to its own equipment (dept='beach' already excludes
-    // Linen/PM/Farmacy) plus all Farmacy items — everyone else keeps the plain-equipment-only list.
-    if(beachLogin){ if(!(itemMatchesDept(i,'beach') || i.isFarmacy)) return false; }
+    // Beach Experience login: scoped to its own equipment only (dept='beach' already excludes
+    // Linen/PM/Farmacy) — Farmacy has its own dedicated screen/nav item for this login, same
+    // as it does for the F&B Manager, rather than being mixed into the equipment list here.
+    if(beachLogin){ if(!itemMatchesDept(i,'beach')) return false; }
     else if(i.isLinen || i.isPM || i.isFarmacy) return false;
     if(q && !fuzzyMatch(i.id,q) && !fuzzyMatch(i.desc,q) && !fuzzyMatch(i.supplier,q) && !fuzzyMatch(i.alias,q) && !fuzzyMatch(i.invoiceName,q) && !fuzzyMatch(i.supplierCode,q)) return false;
     if(cat && i.cat!==cat) return false;
@@ -4640,7 +4653,7 @@ function rInv(){
         <button class="btn bsm bw" onclick="openEdit('${i.id}')" title="Επεξεργασία"><i class="ti ti-dots"></i></button>
         <button class="btn bsm br" onclick="deleteItem('${i.id}')" title="Διαγραφή"><i class="ti ti-x"></i></button>
       </div>` : beachLogin ? `<div class="act-btns">
-        <button class="btn bsm bi" onclick="${i.isFarmacy?`openFarmCharge('${i.id}')`:`openEquipCharge('${i.id}')`}" title="Χρέωση σε outlet"><i class="ti ti-truck-delivery"></i></button>
+        <button class="btn bsm bi" onclick="openEquipCharge('${i.id}')" title="Χρέωση σε outlet"><i class="ti ti-truck-delivery"></i></button>
       </div>` : '';
     return `<tr style="${inactive?'opacity:.5':''}">
       <td class="num" style="font-size:11px;color:var(--txt2)">${idx+1}</td>
@@ -8511,8 +8524,11 @@ function rLinens(){
 // When the screen's outlet filter is set to one outlet, collapse to that outlet only —
 // mirrors linenOutletChargedBreakdown() so the two columns stay consistent and no other
 // outlet (including old one-off mistakes) leaks through while a filter is active.
-function linenOutletBreakdown(it, outF){
+// allowedOutlets (optional): restricts the breakdown to only these outlets — used for the
+// Beach Experience login's Farmacy view, same leak-prevention reasoning as outletStockBreakdown().
+function linenOutletBreakdown(it, outF, allowedOutlets){
   if(outF){
+    if(allowedOutlets && !allowedOutlets.includes(outF)) return '<span style="color:var(--txt2);font-size:11px">—</span>';
     const qty = outletQty(it.id,outF);
     const canEdit = isFB();
     const clickAttr = canEdit ? ` onclick="directEditOutletQty('${it.id}','${outF}')"` : '';
@@ -8520,7 +8536,8 @@ function linenOutletBreakdown(it, outF){
   }
   const assigned  = itemOutlets(it);
   const withStock = linenScopeOutlets(it, OUTLETS_NO_WH().filter(o=>outletQty(it.id,o)>0));
-  const relevant  = [...new Set([...withStock, ...assigned])];
+  let relevant  = [...new Set([...withStock, ...assigned])];
+  if(allowedOutlets) relevant = relevant.filter(o=>allowedOutlets.includes(o));
   if(!relevant.length) return '<span style="color:var(--txt2);font-size:11px">—</span>';
   const colorMap  = {BARS:'pi',RESTAURANTS:'po',STAFF:'pg',OTHER:'pw'};
   const canEdit = isFB();
@@ -8894,6 +8911,7 @@ function rPOPMReceived(){
 // ══════════════════════════════════════════════════════
 let _farmTab = 'list';
 function switchFarmTab(tab){
+  if(tab==='orders' && !isFB()) tab = 'list'; // Beach Experience login can view/charge but never order
   _farmTab = tab;
   const btnIds = {list:'farmTabList', orders:'farmTabOrders'};
   ['list','orders'].forEach(t=>{
@@ -8905,11 +8923,15 @@ function switchFarmTab(tab){
 }
 function rFarmacy(){
   if(_farmTab==='orders'){ rPOFarm(); return; }
+  const beachLogin = isBeachOutletLogin();
   const outSel = document.getElementById('farmOutFlt');
-  if(outSel && !outSel.dataset.filled){
-    outSel.innerHTML = '<option value="">Όλα τα Outlets</option>' +
-      Object.entries(OUTLET_GROUPS).map(([g,os])=>`<optgroup label="── ${g} ──">${os.map(o=>`<option>${o}</option>`).join('')}</optgroup>`).join('');
-    outSel.dataset.filled = '1';
+  const fillKey = beachLogin ? 'beach' : 'all';
+  if(outSel && outSel.dataset.filled !== fillKey){
+    // Beach Experience login can only ever filter/charge to its own 8 outlets.
+    outSel.innerHTML = beachLogin
+      ? '<option value="">Όλα τα Outlets</option>' + (OUTLET_GROUPS.BEACH||[]).map(o=>`<option>${o}</option>`).join('')
+      : '<option value="">Όλα τα Outlets</option>' + Object.entries(OUTLET_GROUPS).map(([g,os])=>`<optgroup label="── ${g} ──">${os.map(o=>`<option>${o}</option>`).join('')}</optgroup>`).join('');
+    outSel.dataset.filled = fillKey;
   }
   const q = (document.getElementById('farmQ').value||'').toLowerCase();
   const outF = document.getElementById('farmOutFlt').value;
@@ -8935,6 +8957,8 @@ function rFarmacy(){
         <button class="btn bsm ${itemInvoiceCount(i.id)>0?'bi':'br'}" onclick="goToItemInvoices('${i.id}')" title="${itemInvoiceCount(i.id)>0?'Τιμολόγια αυτού του κωδικού ('+itemInvoiceCount(i.id)+')':'⚠ Δεν έχουν περαστεί τιμολόγια για αυτόν τον κωδικό'}"><i class="ti ti-receipt"></i></button>
         <button class="btn bsm bw" onclick="openEdit('${i.id}')" title="Επεξεργασία"><i class="ti ti-dots"></i></button>
         <button class="btn bsm br" onclick="deleteItem('${i.id}')" title="Διαγραφή"><i class="ti ti-x"></i></button>
+      </div>` : beachLogin ? `<div class="act-btns">
+        <button class="btn bsm bi" onclick="openFarmCharge('${i.id}')" title="Χρέωση σε Outlet"><i class="ti ti-truck-delivery"></i></button>
       </div>` : '';
     return `<tr>
       <td class="num" style="font-size:11px;color:var(--txt2)">${idx+1}</td>
@@ -8944,7 +8968,7 @@ function rFarmacy(){
       <td style="font-size:12.5px">${i.supplier||'—'}</td>
       <td class="num">${fe(i.price)}</td>
       <td class="num" style="font-weight:600">${fm(storageQty)}${isFB() ? ` <button class="btn bsm bw" style="height:20px;width:20px;padding:0;vertical-align:middle" onclick="directEditWarehouseQty('${i.id}')" title="Άμεση διόρθωση ποσότητας αποθήκης"><i class="ti ti-pencil" style="font-size:10px"></i></button>` : ''}</td>
-      <td>${linenOutletBreakdown(i, outF)}</td>
+      <td>${linenOutletBreakdown(i, outF, beachLogin ? OUTLET_GROUPS.BEACH : null)}</td>
       <td class="num" style="font-weight:700;font-size:13px;color:${belowPar?'var(--rtxt)':'inherit'}">${fm(tot)}${belowPar?' <i class="ti ti-alert-triangle" style="font-size:11px" title="Κάτω από το Par Stock"></i>':''}</td>
       <td class="num">${isFB() ? `<input type="number" class="fi" style="height:28px;width:64px;font-size:12px;text-align:right;${parBoxStyle}" min="0" value="${par||''}" placeholder="0" onchange="setItemPar('${i.id}',this.value)">` : fm(par)}</td>
       <td>${actions}</td>
@@ -9109,6 +9133,7 @@ function clearPoFarmQtys(){
 }
 
 function submitFarmBatchPO(){
+  if(!isFB()){ toast('Δεν έχετε πρόσβαση','warn'); return; } // Beach Experience login can charge Farmacy but never order it
   const sup = (document.getElementById('farmPoBatchSup')?.value||'').trim();
   const date = document.getElementById('farmPoBatchDate')?.value||'';
   const seasonYear = autoSeasonYear(nd());
