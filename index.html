@@ -8560,7 +8560,13 @@ function linenOutletBreakdown(it, outF, allowedOutlets){
 // passes through unchanged, same as before.
 function linenScopeOutlets(it, candidates){
   const assigned = itemOutlets(it);
-  return assigned.length ? candidates.filter(o=>assigned.includes(o)) : candidates;
+  if(!assigned.length) return candidates;
+  // An item assigned at the general "Beach Experience" level (or any one of its named
+  // sub-locations) is legitimately charged to any of the group's 8 outlets — same reasoning
+  // as itemIsBeachExperience() — so a charge to a sub-location isn't "stray/out of scope" noise.
+  const beachGroup = OUTLET_GROUPS.BEACH || [];
+  const effectiveAssigned = assigned.some(o=>beachGroup.includes(o)) ? [...new Set([...assigned, ...beachGroup])] : assigned;
+  return candidates.filter(o=>effectiveAssigned.includes(o));
 }
 
 // Historical "what was ever charged" per outlet — a fixed reference point next to the live
