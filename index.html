@@ -7018,6 +7018,10 @@ function rCount(){
     if(hasPendingForFB && !outF) return;
     const itemsHere = ST.items.filter(i=>{
       if(isLinenPeriod && !i.isLinen) return false; // linen periods count linens only; equipment periods count everything, linens included, per outlet charge
+      // Beach Experience login counts only its own scope (Beach equipment + Farmacy) — unassigned
+      // items normally "apply everywhere" (Γραφική Ύλη, generic office supplies, etc.) but have
+      // nothing to do with this outlet, so they're excluded here specifically for this login.
+      if(isBeachOutletLogin() && !(itemMatchesDept(i,'beach') || i.isFarmacy)) return false;
       if(q && !fuzzyMatch(i.id,q) && !fuzzyMatch(i.desc,q) && !fuzzyMatch(i.cat,q) && !fuzzyMatch(i.alias,q)) return false;
       if(i.hiddenFromOutlets) return false; // discontinued codes hidden by F&B Manager
       // Same scoping for both roles: only items this outlet actually works with, or already has stock of
@@ -7817,6 +7821,7 @@ function exportCountExcel(){
   outlets.forEach((outlet, idx)=>{
     const itemsHere = ST.items.filter(i=>{
       if(isLinenPeriod && !i.isLinen) return false;
+      if(isBeachOutletLogin() && !(itemMatchesDept(i,'beach') || i.isFarmacy)) return false;
       if(i.hiddenFromOutlets) return false;
       const matchesOutlet = itemOutlets(i).length===0 || itemOutlets(i).includes(outlet);
       const sysQty = outletQty(i.id, outlet);
@@ -7904,6 +7909,7 @@ async function exportCountXLSX(){
     outlets.forEach(outlet=>{
       const itemsHere = ST.items.filter(i=>{
         if(isLinenPeriod && !i.isLinen) return false;
+        if(isBeachOutletLogin() && !(itemMatchesDept(i,'beach') || i.isFarmacy)) return false;
         if(i.hiddenFromOutlets) return false;
         const matchesOutlet = itemOutlets(i).length===0 || itemOutlets(i).includes(outlet);
         const sysQty = outletQty(i.id, outlet);
