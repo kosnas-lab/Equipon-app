@@ -589,6 +589,7 @@ tr.totals-row td{font-weight:700;background:var(--bg2);border-top:2px solid var(
     <div class="ni" id="niOutStaff" onclick="go('outlets',this);document.getElementById('outGroup').value='STAFF';rOuts()" onmouseenter="showFlyout('STAFF',this)" onmouseleave="scheduleFlyoutClose()" style="padding:7px 14px 7px 30px;font-size:12px"><i class="ti ti-users" style="font-size:14px"></i><span id="navGroupCountSTAFF">Staff (1)</span><i class="ti ti-chevron-right" style="font-size:11px;margin-left:auto;opacity:0.5"></i></div>
     <div class="ni" id="niOutOther" onclick="go('outlets',this);document.getElementById('outGroup').value='OTHER';rOuts()" onmouseenter="showFlyout('OTHER',this)" onmouseleave="scheduleFlyoutClose()" style="padding:7px 14px 7px 30px;font-size:12px"><i class="ti ti-home" style="font-size:14px"></i><span id="navGroupCountOTHER">Other (2)</span><i class="ti ti-chevron-right" style="font-size:11px;margin-left:auto;opacity:0.5"></i></div>
     <div class="ni" id="niKitchensGeneral" onclick="goToKitchensGeneral(this)" onmouseenter="showFlyout('KITCHENS',this)" onmouseleave="scheduleFlyoutClose()" style="padding:7px 14px 7px 30px;font-size:12px"><i class="ti ti-chef-hat" style="font-size:14px"></i><span id="navGroupCountKITCHENS">Κουζίνες (8)</span><i class="ti ti-chevron-right" style="font-size:11px;margin-left:auto;opacity:0.5"></i></div>
+    <div class="ni" id="niOutBeach" onclick="go('outlets',this);document.getElementById('outGroup').value='BEACH';rOuts()" onmouseenter="showFlyout('BEACH',this)" onmouseleave="scheduleFlyoutClose()" style="padding:7px 14px 7px 30px;font-size:12px"><i class="ti ti-umbrella" style="font-size:14px"></i><span id="navGroupCountBEACH">Beach Experience (8)</span><i class="ti ti-chevron-right" style="font-size:11px;margin-left:auto;opacity:0.5"></i></div>
     <!-- Outlet manager specific sub-links -->
     <div class="ni" id="niMyOutlet" onclick="goMyOutlet(this)" style="display:none;padding:7px 14px 7px 30px;font-size:12px"><i class="ti ti-tools-kitchen" style="font-size:14px"></i><span></span></div>
     <div class="ni" id="niStaffRest" onclick="goStaffRest(this)" style="display:none;padding:7px 14px 7px 30px;font-size:12px"><i class="ti ti-users" style="font-size:14px"></i><span>Staff Restaurant</span></div>
@@ -608,6 +609,7 @@ tr.totals-row td{font-weight:700;background:var(--bg2);border-top:2px solid var(
     <div class="ni" id="niLoaner" onclick="go('loaner',this)"><i class="ti ti-truck-delivery"></i><span>Χρησιδάνεια</span><span id="bdgLoaner" class="req-badge" style="display:none"></span></div>
     <div class="ni" id="niLinens" onclick="go('linens',this)"><i class="ti ti-wash"></i><span>Λινά Bar/Εστιατορίων</span></div>
     <div class="ni" id="niPM" onclick="go('pm',this)"><i class="ti ti-notes"></i><span>Γραφική Ύλη</span></div>
+    <div class="ni" id="niFarmacy" onclick="go('farmacy',this)"><i class="ti ti-first-aid-kit"></i><span>Farmacy</span></div>
     <div class="ns" id="nsSystem">Σύστημα</div>
     <div class="ni" id="niSettings" onclick="go('settings',this)"><i class="ti ti-settings"></i><span>Ρυθμίσεις</span></div>
   </nav>
@@ -794,6 +796,7 @@ tr.totals-row td{font-weight:700;background:var(--bg2);border-top:2px solid var(
         <option value="">Σέρβις &amp; Κουζίνα</option>
         <option value="service">Μόνο Σέρβις (Outlets)</option>
         <option value="kitchen">Μόνο Κουζίνα</option>
+        <option value="beach">Μόνο Beach Experience</option>
       </select>
       <select id="invFlt" onchange="rInv()">
         <option value="">Όλα</option><option value="par">Κάτω από Par</option><option value="ok">OK</option>
@@ -1130,6 +1133,13 @@ tr.totals-row td{font-weight:700;background:var(--bg2);border-top:2px solid var(
       <optgroup label="── OTHER ──">
         <option>Room Service</option><option>Mini Bar</option>
       </optgroup>
+      <optgroup label="── BEACH ──">
+        <option>Beach Experience</option>
+        <option>Main Pool — Beach Experience</option><option>Beach Pool — Beach Experience</option>
+        <option>Main Beach — Beach Experience</option><option>Deluxe Beach — Beach Experience</option>
+        <option>Adults Pool — Beach Experience</option><option>Deluxe Pool — Beach Experience</option>
+        <option>Spare — Beach Experience</option>
+      </optgroup>
     </select>
     <select id="outGroup" onchange="rOuts()">
       <option value="">Όλες οι ομάδες</option>
@@ -1137,6 +1147,7 @@ tr.totals-row td{font-weight:700;background:var(--bg2);border-top:2px solid var(
       <option value="RESTAURANTS" id="outGroupOptRESTAURANTS">Restaurants (8)</option>
       <option value="STAFF" id="outGroupOptSTAFF">Staff (1)</option>
       <option value="OTHER" id="outGroupOptOTHER">Other (2)</option>
+      <option value="BEACH" id="outGroupOptBEACH">Beach Experience (8)</option>
     </select>
     <select id="outCatF" onchange="rOuts()" style="height:36px;font-size:13px;padding:0 11px;border:1px solid var(--bdr2);border-radius:var(--r);background:var(--bg);color:var(--txt)">
       <option value="">Όλες οι κατηγορίες</option>
@@ -1332,9 +1343,16 @@ tr.totals-row td{font-weight:700;background:var(--bg2);border-top:2px solid var(
         <th class="num">Αποθήκη</th><th class="num">Στα Outlets</th><th class="num">Σύνολο</th><th class="num">Par Stock</th>
         <th style="width:90px">Ποσότητα</th><th style="width:100px">Τιμή €</th><th class="num">Γραμμή €</th>
       </tr></thead><tbody id="pmPoItemListTbl"></tbody></table></div>
-      <div class="fr" style="grid-template-columns:1fr 1fr 1fr;gap:11px;margin-top:12px">
+      <div class="fr" style="grid-template-columns:1fr 1fr 1fr 1fr;gap:11px;margin-top:12px">
         <div class="fg"><label class="fl">Προμηθευτής</label><input class="fi" type="text" id="pmPoBatchSup" placeholder="π.χ. Εκτυπωτικά ΑΒΓ"></div>
         <div class="fg"><label class="fl">Αναμενόμενη Ημ/νία</label><input class="fi" type="date" id="pmPoBatchDate"></div>
+        <div class="fg"><label class="fl">Τμήμα Παραγγελίας <span style="font-weight:400;text-transform:none;color:var(--txt2)">(κοινό)</span></label><select class="fi" id="pmPoBatchCostCenter">
+          <option value="">— Τμήμα —</option>
+          <option value="service">Σέρβις</option>
+          <option value="kitchen">Κουζίνα</option>
+          <option value="beach">Beach Experience</option>
+          <option value="other">Λοιπά</option>
+        </select></div>
         <div class="fg" style="display:flex;align-items:flex-end;gap:8px">
           <span id="pmPoSelCount" style="font-size:12px;color:var(--txt2)">Επιλέξτε ποσότητες παραπάνω</span>
         </div>
@@ -1351,14 +1369,14 @@ tr.totals-row td{font-weight:700;background:var(--bg2);border-top:2px solid var(
         <th>PO#</th><th style="width:44px">Φωτο</th><th>Κωδικός</th><th>Περιγραφή</th><th>Outlet</th><th>Προμηθευτής</th>
         <th class="num">Παρ.</th><th class="num">Παραλ.</th><th class="num">Εκκρεμεί</th>
         <th style="width:90px">Τιμή €</th><th class="num">Κόστος €</th>
-        <th style="width:110px">Ημ/νία</th><th style="width:110px">Παράδοση</th><th>Status</th><th style="width:100px">Ενέργειες</th>
+        <th style="width:110px">Ημ/νία</th><th style="width:110px">Παράδοση</th><th style="width:130px">Τμήμα</th><th>Status</th><th style="width:100px">Ενέργειες</th>
       </tr></thead><tbody id="pmPoPendingTbl"></tbody></table></div>
     </div>
     <div class="card">
       <div class="stitle"><span><i class="ti ti-package-import"></i>Παραλήφθηκαν</span></div>
       <div class="tw"><table><thead><tr>
         <th>PO#</th><th style="width:44px">Φωτο</th><th>Κωδικός</th><th>Περιγραφή</th><th>Outlet</th><th>Προμηθευτής</th>
-        <th class="num">Ποσότητα</th><th class="num">Κόστος €</th><th>Ημ/νία</th><th>Status</th>
+        <th class="num">Ποσότητα</th><th class="num">Κόστος €</th><th>Ημ/νία</th><th style="width:130px">Τμήμα</th><th>Status</th>
       </tr></thead><tbody id="pmPoReceivedTbl"></tbody></table></div>
     </div>
   </div>
@@ -1374,6 +1392,115 @@ tr.totals-row td{font-weight:700;background:var(--bg2);border-top:2px solid var(
   <div style="display:flex;gap:8px;justify-content:flex-end">
     <button class="btn" onclick="cm('pmChargeModal')">Άκυρο</button>
     <button class="btn bi" onclick="doPMCharge()"><i class="ti ti-check"></i>Χρέωση σε Outlet</button>
+  </div>
+</div>
+</div>
+
+<!-- FARMACY -->
+<div id="sc-farmacy" class="sc">
+  <div id="farmViewBanner"></div>
+  <div style="display:flex;gap:6px;margin-bottom:12px">
+    <button class="btn bi" id="farmTabList" onclick="switchFarmTab('list')"><i class="ti ti-list"></i>Κατάλογος</button>
+    <button class="btn" id="farmTabOrders" onclick="switchFarmTab('orders')"><i class="ti ti-shopping-cart"></i>Παραγγελίες</button>
+  </div>
+  <div id="farmTabContent-list">
+    <div class="srow">
+      <input type="text" id="farmQ" placeholder="🔍  Κωδικός, περιγραφή, προμηθευτής..." oninput="rFarmacy()">
+      <select id="farmOutFlt" onchange="rFarmacy()"><option value="">Όλα τα Outlets</option></select>
+      <button class="btn bi" id="farmBtnAddCode" onclick="openAddFarmacy()"><i class="ti ti-plus"></i>Νέος Κωδικός</button>
+    </div>
+    <div class="card">
+      <div class="stitle"><span><i class="ti ti-first-aid-kit"></i>Σύνοψη Farmacy</span></div>
+      <div class="kgrid" id="farmKpis" style="margin-bottom:0"></div>
+    </div>
+    <div class="card"><div class="tw">
+      <table><thead><tr>
+        <th class="num" style="width:36px">#</th>
+        <th style="width:46px">Φωτο</th>
+        <th>Κωδικός</th><th>Περιγραφή</th><th>Προμηθευτής</th>
+        <th class="num">Τιμή €</th>
+        <th class="num">Αποθήκη</th>
+        <th>Outlets <span style="font-weight:400;text-transform:none;color:var(--txt2)">(κλικ για διόρθωση)</span></th>
+        <th class="num">Σύνολο Ξενοδοχείου</th>
+        <th class="num" style="width:80px">Par Stock</th>
+        <th style="width:105px">Ενέργειες</th>
+      </tr></thead><tbody id="farmTbl"></tbody></table>
+    </div><div id="farmCnt" style="padding:7px 0;font-size:11.5px;color:var(--txt2)"></div></div>
+  </div>
+  <div id="farmTabContent-orders" style="display:none">
+    <div class="card" style="margin-bottom:14px">
+      <div class="stitle"><span><i class="ti ti-plus"></i>Νέα Παραγγελία Farmacy</span></div>
+      <div class="srow" style="margin-bottom:8px">
+        <input type="text" id="farmPoItemQ" placeholder="🔍  Κωδικός, περιγραφή..." oninput="rPOFarmItemList()">
+      </div>
+      <div class="tw"><table><thead><tr>
+        <th style="width:46px">Φωτο</th><th>Κωδικός</th><th>Περιγραφή</th><th>Outlet</th>
+        <th class="num">Αποθήκη</th><th class="num">Στα Outlets</th><th class="num">Σύνολο</th><th class="num">Par Stock</th>
+        <th style="width:90px">Ποσότητα</th><th style="width:100px">Τιμή €</th><th class="num">Γραμμή €</th>
+      </tr></thead><tbody id="farmPoItemListTbl"></tbody></table></div>
+      <div class="fr" style="grid-template-columns:1fr 1fr 1fr 1fr;gap:11px;margin-top:12px">
+        <div class="fg"><label class="fl">Προμηθευτής</label><input class="fi" type="text" id="farmPoBatchSup" placeholder="π.χ. Φαρμακείο ΑΒΓ"></div>
+        <div class="fg"><label class="fl">Αναμενόμενη Ημ/νία</label><input class="fi" type="date" id="farmPoBatchDate"></div>
+        <div class="fg"><label class="fl">Τμήμα Παραγγελίας <span style="font-weight:400;text-transform:none;color:var(--txt2)">(κοινό)</span></label><select class="fi" id="farmPoBatchCostCenter">
+          <option value="">— Τμήμα —</option>
+          <option value="service">Σέρβις</option>
+          <option value="kitchen">Κουζίνα</option>
+          <option value="beach">Beach Experience</option>
+          <option value="other">Λοιπά</option>
+        </select></div>
+        <div class="fg" style="display:flex;align-items:flex-end;gap:8px">
+          <span id="farmPoSelCount" style="font-size:12px;color:var(--txt2)">Επιλέξτε ποσότητες παραπάνω</span>
+        </div>
+      </div>
+      <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:10px;align-items:center">
+        <span id="farmPoGrandTotalRow" style="display:none;font-size:13px;color:var(--txt2)">Σύνολο Παραγγελίας: <b id="farmPoGrandTotal" style="color:var(--itxt)">€0.00</b></span>
+        <button class="btn" onclick="clearPoFarmQtys()"><i class="ti ti-eraser"></i>Καθαρισμός</button>
+        <button class="btn bi" onclick="submitFarmBatchPO()"><i class="ti ti-send"></i>Υποβολή Παραγγελίας</button>
+      </div>
+    </div>
+    <div class="card" style="margin-bottom:14px">
+      <div class="stitle"><span><i class="ti ti-clock"></i>Σε Εκκρεμότητα</span></div>
+      <div class="tw"><table><thead><tr>
+        <th>PO#</th><th style="width:44px">Φωτο</th><th>Κωδικός</th><th>Περιγραφή</th><th>Outlet</th><th>Προμηθευτής</th>
+        <th class="num">Παρ.</th><th class="num">Παραλ.</th><th class="num">Εκκρεμεί</th>
+        <th style="width:90px">Τιμή €</th><th class="num">Κόστος €</th>
+        <th style="width:110px">Ημ/νία</th><th style="width:110px">Παράδοση</th><th style="width:130px">Τμήμα</th><th>Status</th><th style="width:100px">Ενέργειες</th>
+      </tr></thead><tbody id="farmPoPendingTbl"></tbody></table></div>
+    </div>
+    <div class="card">
+      <div class="stitle"><span><i class="ti ti-package-import"></i>Παραλήφθηκαν</span></div>
+      <div class="tw"><table><thead><tr>
+        <th>PO#</th><th style="width:44px">Φωτο</th><th>Κωδικός</th><th>Περιγραφή</th><th>Outlet</th><th>Προμηθευτής</th>
+        <th class="num">Ποσότητα</th><th class="num">Κόστος €</th><th>Ημ/νία</th><th style="width:130px">Τμήμα</th><th>Status</th>
+      </tr></thead><tbody id="farmPoReceivedTbl"></tbody></table></div>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL: CHARGE FARMACY TO OUTLET -->
+<div class="mov" id="farmChargeModal">
+<div class="modal" style="max-width:440px">
+  <div class="mhdr"><h2><i class="ti ti-truck-delivery" style="margin-right:7px"></i>Χρέωση Farmacy σε Outlet</h2><button class="btn bsm" onclick="cm('farmChargeModal')"><i class="ti ti-x"></i></button></div>
+  <div class="stk-info" id="farmChargeInfo">—</div>
+  <div class="fg"><label class="fl">Outlet</label><select class="fi" id="farmChargeOutlet"></select></div>
+  <div class="fg"><label class="fl">Ποσότητα</label><input class="fi" type="number" id="farmChargeQty" value="1" min="1"></div>
+  <div style="display:flex;gap:8px;justify-content:flex-end">
+    <button class="btn" onclick="cm('farmChargeModal')">Άκυρο</button>
+    <button class="btn bi" onclick="doFarmCharge()"><i class="ti ti-check"></i>Χρέωση σε Outlet</button>
+  </div>
+</div>
+</div>
+
+<!-- MODAL: CHARGE EQUIPMENT TO OUTLET (Beach Experience login) -->
+<div class="mov" id="equipChargeModal">
+<div class="modal" style="max-width:440px">
+  <div class="mhdr"><h2><i class="ti ti-truck-delivery" style="margin-right:7px"></i>Χρέωση σε Outlet</h2><button class="btn bsm" onclick="cm('equipChargeModal')"><i class="ti ti-x"></i></button></div>
+  <div class="stk-info" id="equipChargeInfo">—</div>
+  <div class="fg"><label class="fl">Outlet</label><select class="fi" id="equipChargeOutlet"></select></div>
+  <div class="fg"><label class="fl">Ποσότητα</label><input class="fi" type="number" id="equipChargeQty" value="1" min="1"></div>
+  <div style="display:flex;gap:8px;justify-content:flex-end">
+    <button class="btn" onclick="cm('equipChargeModal')">Άκυρο</button>
+    <button class="btn bi" onclick="doEquipCharge()"><i class="ti ti-check"></i>Χρέωση σε Outlet</button>
   </div>
 </div>
 </div>
@@ -1514,6 +1641,22 @@ tr.totals-row td{font-weight:700;background:var(--bg2);border-top:2px solid var(
       </div>
       <div class="srow" style="margin-bottom:8px">
         <input type="text" id="poOverviewQ" placeholder="🔍 Φιλτράρισμα κωδικού, περιγραφής ή κατηγορίας..." oninput="rPOOverview()" style="flex:1">
+        <select id="poOverviewDeptFlt" class="fi" style="width:200px" onchange="rPOOverview()" title="Ποιο department θες να δεις">
+          <option value="">Όλα τα departments</option>
+          <option value="service">Μόνο Σέρβις</option>
+          <option value="kitchen">Μόνο Κουζίνα</option>
+          <option value="linen">Μόνο Λινά</option>
+          <option value="pm">Μόνο Γραφική Ύλη</option>
+          <option value="beach">Μόνο Beach Experience</option>
+          <option value="farmacy">Μόνο Farmacy</option>
+        </select>
+        <select id="poOverviewCostCenterFlt" class="fi" style="width:160px" onchange="rPOOverview()" title="Μόνο για Farmacy/Γραφική Ύλη — φιλτράρει κατά τμήμα">
+          <option value="">Όλα τα τμήματα</option>
+          <option value="service">Σέρβις</option>
+          <option value="kitchen">Κουζίνα</option>
+          <option value="beach">Beach Experience</option>
+          <option value="other">Λοιπά</option>
+        </select>
         <select id="poOverviewStatusFlt" onchange="rPOOverview()" style="height:36px;font-size:13px;padding:0 10px;border:1px solid var(--bdr2);border-radius:var(--r)">
           <option value="">Όλα τα status</option>
           <option value="any">📦 Έχουν παραγγελθεί</option>
@@ -1550,9 +1693,25 @@ tr.totals-row td{font-weight:700;background:var(--bg2);border-top:2px solid var(
         <div class="fg"><label class="fl">Προμηθευτής (κοινός για όλα)</label><input class="fi" id="poBatchSup" placeholder="π.χ. Profi Catering"></div>
         <div class="fg"><label class="fl">Αναμ. Παράδοση (κοινή)</label><input class="fi" type="date" id="poBatchDate"></div>
         <div class="fg"><label class="fl">Σεζόν Παραγγελίας <span style="font-weight:400;text-transform:none;color:var(--txt2)">(Νοε/Δεκ → επόμενη σεζόν αυτόματα)</span></label><select class="fi" id="poBatchSeasonYear"></select></div>
+        <div class="fg"><label class="fl">Τμήμα Παραγγελίας <span style="font-weight:400;text-transform:none;color:var(--txt2)">(κοινό — μόνο για Farmacy/Γραφική Ύλη)</span></label><select class="fi" id="poBatchCostCenter">
+          <option value="">— Τμήμα —</option>
+          <option value="service">Σέρβις</option>
+          <option value="kitchen">Κουζίνα</option>
+          <option value="beach">Beach Experience</option>
+          <option value="other">Λοιπά</option>
+        </select></div>
       </div>
       <div class="srow" style="margin-bottom:8px">
         <input type="text" id="poItemQ" placeholder="🔍 Φιλτράρισμα κωδικού, περιγραφής ή κατηγορίας..." oninput="rPOItemList()" style="flex:1">
+        <select id="poItemDeptFlt" class="fi" style="width:200px" onchange="rPOItemList()" title="Ποιο department θες να παραγγείλεις">
+          <option value="">Εξοπλισμός (όλα)</option>
+          <option value="service">Μόνο Σέρβις</option>
+          <option value="kitchen">Μόνο Κουζίνα</option>
+          <option value="linen">Μόνο Λινά</option>
+          <option value="pm">Μόνο Γραφική Ύλη</option>
+          <option value="beach">Μόνο Beach Experience</option>
+          <option value="farmacy">Μόνο Farmacy</option>
+        </select>
         <select id="poItemCat" onchange="rPOItemList()"><option value="">Όλες κατηγορίες</option></select>
         <select id="poStatusFlt" onchange="rPOItemList()" style="height:36px;font-size:13px;padding:0 10px;border:1px solid var(--bdr2);border-radius:var(--r)">
           <option value="">Όλα τα status</option>
@@ -1628,11 +1787,29 @@ tr.totals-row td{font-weight:700;background:var(--bg2);border-top:2px solid var(
   <div id="poTabContent-pending" style="display:none">
     <div class="card">
       <div class="stitle"><span><i class="ti ti-clock" style="color:var(--wtxt)"></i>Εκκρεμείς Παραγγελίες</span></div>
+      <div style="margin-bottom:12px">
+        <select id="poPendingDeptFlt" class="fi" style="width:220px" onchange="rPOPending()">
+          <option value="">Όλα τα Departments (Εξοπλισμός)</option>
+          <option value="service">Μόνο Σέρβις</option>
+          <option value="kitchen">Μόνο Κουζίνα</option>
+          <option value="linen">Μόνο Λινά</option>
+          <option value="pm">Μόνο Γραφική Ύλη</option>
+          <option value="beach">Μόνο Beach Experience</option>
+          <option value="farmacy">Μόνο Farmacy</option>
+        </select>
+        <select id="poPendingCostCenterFlt" class="fi" style="width:160px" onchange="rPOPending()" title="Μόνο για Farmacy/Γραφική Ύλη — φιλτράρει κατά τμήμα">
+          <option value="">Όλα τα τμήματα</option>
+          <option value="service">Σέρβις</option>
+          <option value="kitchen">Κουζίνα</option>
+          <option value="beach">Beach Experience</option>
+          <option value="other">Λοιπά</option>
+        </select>
+      </div>
       <div class="tw"><table><thead><tr>
         <th>PO#</th><th>Ημ/νία</th><th>Προμηθευτής</th><th style="width:42px">Φωτο</th>
         <th>Κωδικός</th><th>Outlets</th><th>Περιγραφή</th>
         <th class="num">Παρ.</th><th class="num" style="width:80px">Παραλ.</th><th class="num">Εκκρεμεί</th>
-        <th class="num" style="width:90px">Τιμή €</th><th class="num">Κόστος €</th><th style="width:130px">Αναμ. Παράδοση</th><th>Status</th><th></th>
+        <th class="num" style="width:90px">Τιμή €</th><th class="num">Κόστος €</th><th style="width:130px">Αναμ. Παράδοση</th><th style="width:130px">Τμήμα</th><th>Status</th><th></th>
       </tr></thead><tbody id="poPendingTbl"></tbody></table>
       </div>
     </div>
@@ -2385,14 +2562,23 @@ const DEF_OUTLETS = [
   // outlet of the same name (distinct suffixed name so stock never gets mixed up between e.g.
   // "Anaya" the restaurant and "Anaya — Κουζίνα" the kitchen; an item can be assigned to both).
   'Provence — Κουζίνα','Flavors — Κουζίνα','Oliva — Κουζίνα','Fresco — Κουζίνα',
-  'Kos — Κουζίνα','Anaya — Κουζίνα','Seasons — Κουζίνα','Ouzo — Κουζίνα'
+  'Kos — Κουζίνα','Anaya — Κουζίνα','Seasons — Κουζίνα','Ouzo — Κουζίνα',
+  'Beach Experience',
+  // Beach Experience sub-locations — some share a name with an existing Bars outlet (e.g.
+  // "Main Pool") but are tracked as fully separate outlets, suffixed the same way Kitchens are,
+  // so equipment charged to the pool bar there never mixes with sun-loungers etc. charged to
+  // Beach Experience at that same spot.
+  'Main Pool — Beach Experience','Beach Pool — Beach Experience','Main Beach — Beach Experience',
+  'Deluxe Beach — Beach Experience','Adults Pool — Beach Experience','Deluxe Pool — Beach Experience',
+  'Spare — Beach Experience'
 ];
 const DEF_OUTLET_GROUPS = {
   'BARS': ['Main Lobby','Lagoon','Theater','Night Club','Main Pool','Beach Pool','Beach Bar','Deluxe Lobby','Deluxe Beach','Deluxe Pool'],
   'RESTAURANTS': ['Provence','Flavors','Oliva','Fresco','Kos','Anaya','Seasons','Ouzo'],
   'STAFF': ['Staff Restaurant'],
   'OTHER': ['Room Service','Mini Bar'],
-  'KITCHENS': ['Provence — Κουζίνα','Flavors — Κουζίνα','Oliva — Κουζίνα','Fresco — Κουζίνα','Kos — Κουζίνα','Anaya — Κουζίνα','Seasons — Κουζίνα','Ouzo — Κουζίνα']
+  'KITCHENS': ['Provence — Κουζίνα','Flavors — Κουζίνα','Oliva — Κουζίνα','Fresco — Κουζίνα','Kos — Κουζίνα','Anaya — Κουζίνα','Seasons — Κουζίνα','Ouzo — Κουζίνα'],
+  'BEACH': ['Beach Experience','Main Pool — Beach Experience','Beach Pool — Beach Experience','Main Beach — Beach Experience','Deluxe Beach — Beach Experience','Adults Pool — Beach Experience','Deluxe Pool — Beach Experience','Spare — Beach Experience']
 };
 const OUTLET_GROUP_NAMES = Object.keys(DEF_OUTLET_GROUPS); // fixed group buckets (BARS/RESTAURANTS/STAFF/OTHER)
 // OUTLET_GROUPS is rebuilt from ST.outlets + ST.outletGroupAssignment (see rebuildOutletGroups) so
@@ -2410,7 +2596,7 @@ function rebuildOutletGroups(){
 }
 
 function updateOutletGroupCounts(){
-  const labels = {BARS:'Bars', RESTAURANTS:'Restaurants', STAFF:'Staff', OTHER:'Other', KITCHENS:'Κουζίνες'};
+  const labels = {BARS:'Bars', RESTAURANTS:'Restaurants', STAFF:'Staff', OTHER:'Other', KITCHENS:'Κουζίνες', BEACH:'Beach Experience'};
   OUTLET_GROUP_NAMES.forEach(g=>{
     const count = (OUTLET_GROUPS[g]||[]).length;
     const label = `${labels[g]||g} (${count})`;
@@ -2420,7 +2606,7 @@ function updateOutletGroupCounts(){
     if(optEl) optEl.textContent = label;
   });
 }
-const DEF_CATS = ['CUTLERY','GLASS','PORCELAIN','PORCELAIN COFFEE-TEA','PC GLASS','BAR EQUIPMENT','GENERAL EQUIPMENT','MELAMINE','LINEN','PRINTED MATERIALS','OTHER'];
+const DEF_CATS = ['CUTLERY','GLASS','PORCELAIN','PORCELAIN COFFEE-TEA','PC GLASS','BAR EQUIPMENT','GENERAL EQUIPMENT','MELAMINE','LINEN','PRINTED MATERIALS','FARMACY','OTHER'];
 const DEF_LOANER_CATS = ['Ψυγείο','Ψύκτης νερού','Κάνουλα μπύρας','Postmix','Coffee machine','Freezer','Γρανιτομηχανή','Άλλο'];
 // Estimated daily covers per outlet (midpoint of ranges provided by F&B Manager) — used to compute
 // a fair "damage per 1000 covers" rate, since much breakage happens during dishwashing/handling
@@ -2458,7 +2644,8 @@ function applyStateDefaults(){
   if(!ST.invoices) ST.invoices = [];
   if(!ST._invc) ST._invc = 1;
   if(!ST.poItemStatus) ST.poItemStatus = {}; // {itemId: {status:'need'|'pending'|'received', orderDate:'', receiveDate:''}}
-  if(!ST.budgets) ST.budgets = {}; // {year: amount} — annual equipment order budget set by management
+  if(!ST.budgets) ST.budgets = {}; // {year: amount} — annual equipment order budget set by management (Σέρβις & Κουζίνα combined)
+  if(!ST.categoryBudgets) ST.categoryBudgets = {}; // {linen|pm|beach: {year: amount}} — separate annual budgets for Λινά/Γραφική Ύλη/Beach Experience
   if(!ST.outletCovers) ST.outletCovers = {};
   Object.keys(DEF_OUTLET_COVERS).forEach(o=>{ if(ST.outletCovers[o]===undefined) ST.outletCovers[o] = DEF_OUTLET_COVERS[o]; });
   if(!ST.seasonStartMMDD) ST.seasonStartMMDD = DEF_SEASON_START_MMDD;
@@ -2727,7 +2914,13 @@ function switchLoginTab(tab){
 
 function populateLoginOutlets(){
   const sel = document.getElementById('outLoginSel');
-  sel.innerHTML = Object.entries(OUTLET_GROUPS).map(([g,os])=>`<optgroup label="${g}">${os.map(o=>`<option>${o}</option>`).join('')}</optgroup>`).join('');
+  // The Beach Experience group logs in as a single scoped account — its 7 sub-locations
+  // (Main Pool — Beach Experience, etc.) are charge targets, not separate logins, so they
+  // never appear in this list; only the general "Beach Experience" entry is selectable.
+  sel.innerHTML = Object.entries(OUTLET_GROUPS).map(([g,os])=>{
+    const list = g==='BEACH' ? os.filter(o=>o===BEACH_EXPERIENCE_OUTLET) : os;
+    return `<optgroup label="${g}">${list.map(o=>`<option>${o}</option>`).join('')}</optgroup>`;
+  }).join('');
 }
 
 function doLogin(){
@@ -2797,13 +2990,23 @@ function applyRoleUI(){
   document.getElementById('niMovlog').style.display = fb ? 'flex' : 'none';
   document.getElementById('niDamages').style.display = fb ? 'flex' : 'none';
   document.getElementById('niSettings').style.display = fb ? 'flex' : 'none';
-  document.getElementById('niInventory').style.display = fb ? 'flex' : 'none';
+  document.getElementById('niInventory').style.display = (fb || isBeachOutletLogin()) ? 'flex' : 'none';
+  // Beach Experience login only gets the plain item list — Health Score and Deleted Equipment
+  // cover the whole hotel's equipment and are out of its scope.
+  const invTabHealth = document.getElementById('invTabHealth');
+  if(invTabHealth) invTabHealth.style.display = fb ? '' : 'none';
+  const invTabDeleted = document.getElementById('invTabDeleted');
+  if(invTabDeleted) invTabDeleted.style.display = fb ? '' : 'none';
   document.getElementById('niWarehouse').style.display = fb ? 'flex' : 'none';
   document.getElementById('niWhCount').style.display = fb ? 'flex' : 'none';
   // Hide group sub-links (FB only) and show outlet-specific links for outlet managers
   ['niOutBars','niOutRest','niOutStaff','niOutOther'].forEach(id=>{
     const el = document.getElementById(id); if(el) el.style.display = fb ? 'flex' : 'none';
   });
+  // The Beach group link is also shown to the Beach Experience login itself (it covers that
+  // login's own 8 outlets) — but hidden from every other outlet login, same as the rest above.
+  const niOutBeach = document.getElementById('niOutBeach');
+  if(niOutBeach) niOutBeach.style.display = (fb || isBeachOutletLogin()) ? 'flex' : 'none';
   // Outlet manager sub-links: "My Outlet" and "Staff Restaurant"
   const niMyOutlet = document.getElementById('niMyOutlet');
   const niStaffRest = document.getElementById('niStaffRest');
@@ -2828,6 +3031,14 @@ function applyRoleUI(){
   if(niLinens) niLinens.style.display = fb ? 'flex' : 'none';
   const niPM = document.getElementById('niPM');
   if(niPM) niPM.style.display = fb ? 'flex' : 'none';
+  // Beach Experience login also gets Farmacy — its own category to view stock and charge
+  // quantities to its own outlets, same pattern as the equipment it manages via Inventory.
+  const niFarmacy = document.getElementById('niFarmacy');
+  if(niFarmacy) niFarmacy.style.display = (fb || isBeachOutletLogin()) ? 'flex' : 'none';
+  const farmTabOrders = document.getElementById('farmTabOrders');
+  if(farmTabOrders) farmTabOrders.style.display = fb ? '' : 'none';
+  const farmBtnAddCode = document.getElementById('farmBtnAddCode');
+  if(farmBtnAddCode) farmBtnAddCode.style.display = fb ? '' : 'none';
   const niPriceAnalysis = document.getElementById('niPriceAnalysis');
   if(niPriceAnalysis) niPriceAnalysis.style.display = fb ? 'flex' : 'none';
   const niOrderHistory = document.getElementById('niOrderHistory');
@@ -2845,11 +3056,19 @@ function applyRoleUI(){
   }
   // View-only banner
   const banner = document.getElementById('viewOnlyBanner');
-  if(isOutlet()){
+  if(isBeachOutletLogin()){
+    banner.innerHTML = `<div class="view-only-banner"><i class="ti ti-eye"></i>Σύνδεση ως <b>Beach Experience</b> — Προβολή Inventory &amp; Farmacy και χρέωση αποθέματος στα δικά σας outlets. Δεν μπορείτε να κάνετε παραγγελίες εξοπλισμού.</div>`;
+  } else if(isOutlet()){
     banner.innerHTML = `<div class="view-only-banner"><i class="ti ti-eye"></i>Σύνδεση ως <b>${SESSION.outlet}</b> — Προβολή μόνο. Μπορείτε να υποβάλλετε αιτήματα εξοπλισμού στην ενότητα "Requests".</div>`;
   } else banner.innerHTML='';
   const invBanner = document.getElementById('invViewBanner');
-  if(invBanner) invBanner.innerHTML = isOutlet() ? `<div class="view-only-banner"><i class="ti ti-eye"></i>Προβολή μόνο — δεν μπορείτε να επεξεργαστείτε δεδομένα</div>` : '';
+  if(invBanner) invBanner.innerHTML = isBeachOutletLogin()
+    ? `<div class="view-only-banner"><i class="ti ti-truck-delivery"></i>Εμφανίζονται μόνο κωδικοί Beach Experience. Μπορείτε να χρεώσετε ποσότητες στα δικά σας outlets. (Το Farmacy έχει δική του ενότητα στο μενού.)</div>`
+    : isOutlet() ? `<div class="view-only-banner"><i class="ti ti-eye"></i>Προβολή μόνο — δεν μπορείτε να επεξεργαστείτε δεδομένα</div>` : '';
+  const farmViewBanner = document.getElementById('farmViewBanner');
+  if(farmViewBanner) farmViewBanner.innerHTML = isBeachOutletLogin()
+    ? `<div class="view-only-banner"><i class="ti ti-truck-delivery"></i>Μπορείτε να χρεώσετε ποσότητες Farmacy στα δικά σας outlets. Δεν μπορείτε να κάνετε παραγγελίες.</div>`
+    : '';
   // Outlets screen: hide filters for outlet managers, show their outlet + Staff (if applicable)
   const outFilters = document.getElementById('outFilters');
   if(outFilters) outFilters.style.display = fb ? 'flex' : 'none';
@@ -3032,12 +3251,16 @@ function outletOwnerLabel(it){
   }).join(' ');
 }
 
-// Shows stock per outlet — includes assigned outlets with qty=0 (dimmed) so you can see who uses the item
-function outletStockBreakdown(it){
+// Shows stock per outlet — includes assigned outlets with qty=0 (dimmed) so you can see who uses the item.
+// allowedOutlets (optional): restricts the breakdown to only these outlets — used for the
+// Beach Experience login, so a Farmacy item historically charged to a non-Beach outlet never
+// leaks that outlet's name/quantity to a session scoped to just the Beach outlets.
+function outletStockBreakdown(it, allowedOutlets){
   const assigned  = itemOutlets(it); // outlets explicitly assigned to this item
   const withStock = OUTLETS_NO_WH().filter(o=>outletQty(it.id,o)>0);
   // Union: all outlets that either have stock OR are assigned
-  const relevant  = [...new Set([...withStock, ...assigned])];
+  let relevant  = [...new Set([...withStock, ...assigned])];
+  if(allowedOutlets) relevant = relevant.filter(o=>allowedOutlets.includes(o));
   if(!relevant.length) return '<span style="color:var(--txt2);font-size:11px">—</span>';
   const colorMap  = {BARS:'pi',RESTAURANTS:'po',STAFF:'pg',OTHER:'pw'};
   return relevant.map(o=>{
@@ -3280,18 +3503,19 @@ function savePhUsage(){
 // ══════════════════════════════════════════════════════
 function go(id, el){
   // Block edit-only screens for outlet managers
-  const fbOnly = ['movlog','damages','settings','yearhist','invoices','inventory','priceanalysis','warehouse','whcount','procurement','counthistory','orderhistory','reqhistory','linens','pm'];
-  if(isOutlet() && fbOnly.includes(id)){ toast('Δεν έχετε πρόσβαση','warn'); return; }
+  const fbOnly = ['movlog','damages','settings','yearhist','invoices','inventory','priceanalysis','warehouse','whcount','procurement','counthistory','orderhistory','reqhistory','linens','pm','farmacy'];
+  const beachAllowedScreens = ['inventory','farmacy'];
+  if(isOutlet() && fbOnly.includes(id) && !(beachAllowedScreens.includes(id) && isBeachOutletLogin())){ toast('Δεν έχετε πρόσβαση','warn'); return; }
   document.querySelectorAll('.sc').forEach(s=>s.classList.remove('on'));
   document.querySelectorAll('.ni').forEach(n=>n.classList.remove('active'));
   document.getElementById('sc-'+id).classList.add('on');
   if(el) el.classList.add('active');
   const T={dashboard:'Dashboard',inventory:'Inventory — Κεντρικός κατάλογος',movlog:'Movement Log',
             warehouse:'Αποθήκη',outlets:'Outlets',kitchens:'Κουζίνες',damages:'Φθορές',procurement:'Παραγγελίες',
-            requests:'Requests Εξοπλισμού',reqhistory:'Ιστορικό Requests',counts:'Απογραφές',counthistory:'Ιστορικό Απογραφών',orderhistory:'Ιστορικό Παραγγελιών',loaner:'Χρησιδάνεια',linens:'Λινά Bar/Εστιατορίων',pm:'Γραφική Ύλη',priceanalysis:'Ανάλυση Τιμών',dmganalysis:'Ανάλυση Φθορών',yearhist:'Ιστορικό Ετών',invoices:'Τιμολόγια',settings:'Ρυθμίσεις',whcount:'Απογραφή Αποθήκης'};
+            requests:'Requests Εξοπλισμού',reqhistory:'Ιστορικό Requests',counts:'Απογραφές',counthistory:'Ιστορικό Απογραφών',orderhistory:'Ιστορικό Παραγγελιών',loaner:'Χρησιδάνεια',linens:'Λινά Bar/Εστιατορίων',pm:'Γραφική Ύλη',farmacy:'Farmacy',priceanalysis:'Ανάλυση Τιμών',dmganalysis:'Ανάλυση Φθορών',yearhist:'Ιστορικό Ετών',invoices:'Τιμολόγια',settings:'Ρυθμίσεις',whcount:'Απογραφή Αποθήκης'};
   document.getElementById('pgTitle').textContent = T[id]||id;
   const R={dashboard:rDash,inventory:rInv,movlog:rMov,warehouse:rWH,whcount:rWhCount,
-            outlets:rOuts,kitchens:rKitchens,damages:rDmg,procurement:rPO,requests:rReq,reqhistory:rReqHistory,counts:rCountsScreen,counthistory:rCountHistory,orderhistory:rOrderHistory,loaner:rLoaner,linens:rLinens,pm:rPM,priceanalysis:rPriceAnalysis,dmganalysis:rDmgAnalysis,yearhist:rYearHist,invoices:rInvoices,settings:rSettings};
+            outlets:rOuts,kitchens:rKitchens,damages:rDmg,procurement:rPO,requests:rReq,reqhistory:rReqHistory,counts:rCountsScreen,counthistory:rCountHistory,orderhistory:rOrderHistory,loaner:rLoaner,linens:rLinens,pm:rPM,farmacy:rFarmacy,priceanalysis:rPriceAnalysis,dmganalysis:rDmgAnalysis,yearhist:rYearHist,invoices:rInvoices,settings:rSettings};
   R[id]?.();
 }
 
@@ -3313,12 +3537,12 @@ function refreshCurrent(){
   const id = document.querySelector('.sc.on')?.id?.replace('sc-','');
   if(id==='counts'){ (_curCountPeriod ? rCount : rCountsScreen)(); return; }
   const R={dashboard:rDash,inventory:rInv,movlog:rMov,warehouse:rWH,whcount:rWhCount,
-            outlets:rOuts,kitchens:rKitchens,damages:rDmg,procurement:rPO,requests:rReq,reqhistory:rReqHistory,counthistory:rCountHistory,orderhistory:rOrderHistory,loaner:rLoaner,linens:rLinens,pm:rPM,priceanalysis:rPriceAnalysis,dmganalysis:rDmgAnalysis,yearhist:rYearHist,invoices:rInvoices};
+            outlets:rOuts,kitchens:rKitchens,damages:rDmg,procurement:rPO,requests:rReq,reqhistory:rReqHistory,counthistory:rCountHistory,orderhistory:rOrderHistory,loaner:rLoaner,linens:rLinens,pm:rPM,farmacy:rFarmacy,priceanalysis:rPriceAnalysis,dmganalysis:rDmgAnalysis,yearhist:rYearHist,invoices:rInvoices};
   R[id]?.();
 }
 
 function badges(){
-  const par = ST.items.filter(i=>!i.isLinen && !i.isPM && i.par>0 && totalStock(i.id)<i.par && !hasActiveOrder(i.id)).length;
+  const par = ST.items.filter(i=>!i.isLinen && !i.isPM && !i.isFarmacy && i.par>0 && totalStock(i.id)<i.par && !hasActiveOrder(i.id)).length;
   const b = document.getElementById('bdgPar');
   b.textContent=par||''; b.style.display=par?'':'none';
 
@@ -3355,7 +3579,7 @@ function rDashOutlet(){
   let equipVal = 0, equipQty = 0;
   myOutlets.forEach(o=>{
     ST.items.forEach(i=>{
-      if(i.isLinen || i.isPM) return;
+      if(i.isLinen || i.isPM || i.isFarmacy) return;
       const q = outletQty(i.id, o);
       equipQty += q; equipVal += q * n(i.price);
     });
@@ -3370,7 +3594,7 @@ function rDashOutlet(){
 
   // Deficits/surpluses from approved count adjustments for their outlet(s)
   // (linen adjustments excluded — this KPI is scoped to equipment value only)
-  const countAdjustments = ST.movements.filter(m=>m.type==='Adjustment' && (m.note||'').startsWith('Απογραφή ') && !ST.items.find(i=>i.id===m.itemId)?.isLinen && !ST.items.find(i=>i.id===m.itemId)?.isPM);
+  const countAdjustments = ST.movements.filter(m=>m.type==='Adjustment' && (m.note||'').startsWith('Απογραφή ') && !ST.items.find(i=>i.id===m.itemId)?.isLinen && !ST.items.find(i=>i.id===m.itemId)?.isPM && !ST.items.find(i=>i.id===m.itemId)?.isFarmacy);
   let deficitQty=0, deficitVal=0, surplusQty=0, surplusVal=0;
   countAdjustments.forEach(m=>{
     if(myOutlets.includes(m.from) && !myOutlets.includes(m.to)){
@@ -3439,15 +3663,127 @@ function rDashOutlet(){
 
 let _budgetViewYear = null;
 
+// Same Σέρβις/Κουζίνα split the Inventory screen's section filter already uses: an item (and
+// so its orders) counts as Κουζίνα if assigned to any kitchen outlet, Σέρβις if assigned to any
+// non-kitchen outlet — both, for an item assigned to outlets on each side, same as that filter
+// treats it as matching both. An unassigned item ("applies everywhere") counts as both too, so
+// these two totals can each include it and needn't add up to the overall spent total. Λινά/
+// Γραφική Ύλη/Beach Experience are excluded outright — they're their own budget categories
+// below and must never bleed into the Σέρβις/Κουζίνα totals here.
+function orderSection(o, section){
+  const it = ST.items.find(i=>i.id===o.itemId); if(!it) return false;
+  if(it.isLinen || it.isPM || it.isFarmacy || itemIsBeachExperience(it)) return false;
+  const outs = itemOutlets(it);
+  const kitchens = OUTLET_GROUPS.KITCHENS || [];
+  if(!outs.length) return true;
+  return section==='kitchen' ? outs.some(x=>kitchens.includes(x)) : outs.some(x=>!kitchens.includes(x));
+}
+
+// Λινά/Γραφική Ύλη/Beach Experience each get their own separate annual budget (ST.categoryBudgets),
+// distinct from the combined Σέρβις & Κουζίνα one (ST.budgets) — "beach" matches by outlet name
+// since, unlike isLinen/isPM, there's no item flag for it; it'll show €0 until that outlet exists
+// and codes get assigned to it under exactly this name.
+const BEACH_EXPERIENCE_OUTLET = 'Beach Experience';
+// Matches the general "Beach Experience" outlet AND all its sub-locations (Main Pool —
+// Beach Experience, etc, i.e. the whole OUTLET_GROUPS.BEACH group) — not just the literal
+// outlet name, so a code assigned only to a sub-location is still recognized as Beach.
+function itemIsBeachExperience(it){
+  const beachOutlets = OUTLET_GROUPS.BEACH || [BEACH_EXPERIENCE_OUTLET];
+  return itemOutlets(it).some(o=>beachOutlets.includes(o));
+}
+
+// The "Beach Experience" outlet login is a scoped mini-F&B-manager: unlike every other
+// outlet login (strictly view-only + Requests), it can see Inventory filtered to its own
+// items and charge stock directly to its own 8 outlets, without going through Procurement
+// or the approval/Requests workflow.
+function isBeachOutletLogin(){ return isOutlet() && SESSION.outlet === BEACH_EXPERIENCE_OUTLET; }
+function canDirectCharge(){ return isFB() || isBeachOutletLogin(); }
+
+// Per-ORDER "which department is this for" tag — only set on Farmacy/Γραφική Ύλη orders,
+// since those items are themselves location-independent (no outlet assignment to infer this
+// from). Lets a single batch mix lines for different departments (e.g. medicine for Beach
+// Experience and medicine for the kitchen in the same submission).
+const COST_CENTER_LABELS = {service:'Σέρβις', kitchen:'Κουζίνα', beach:'Beach Experience', other:'Λοιπά'};
+function costCenterOptionsHtml(selected){
+  return '<option value="">— Τμήμα —</option>' + Object.entries(COST_CENTER_LABELS)
+    .map(([v,l])=>`<option value="${v}" ${selected===v?'selected':''}>${l}</option>`).join('');
+}
+function costCenterPill(cc){
+  return cc && COST_CENTER_LABELS[cc] ? `<span class="pill pg" style="font-size:10px">${COST_CENTER_LABELS[cc]}</span>` : '<span style="color:var(--txt2)">—</span>';
+}
+function setOrderCostCenter(orderId, value){
+  if(!isFB()) return;
+  const o = ST.orders.find(x=>x.id===orderId); if(!o) return;
+  o.costCenter = value;
+  sch();
+}
+function categoryOrdersSpent(category, year){
+  return ST.orders.filter(o=>{
+    if(orderYear(o)!==year) return false;
+    const it = ST.items.find(i=>i.id===o.itemId); if(!it) return false;
+    if(category==='linen') return !!it.isLinen;
+    if(category==='pm') return !!it.isPM;
+    if(category==='farmacy') return !!it.isFarmacy;
+    if(category==='beach') return !it.isLinen && !it.isPM && !it.isFarmacy && itemIsBeachExperience(it);
+    return false;
+  }).reduce((s,o)=>s+n(o.cost),0);
+}
+function setCategoryBudget(category, year){
+  if(!isFB()){ toast('Δεν έχετε πρόσβαση','warn'); return; }
+  const val = parseFloat(document.getElementById('catBudgetInput_'+category).value);
+  if(isNaN(val) || val<0){ toast('Βάλτε έγκυρο ποσό','warn'); return; }
+  if(!ST.categoryBudgets) ST.categoryBudgets = {};
+  if(!ST.categoryBudgets[category]) ST.categoryBudgets[category] = {};
+  ST.categoryBudgets[category][year] = val;
+  sch(); toast(`Προϋπολογισμός ορίστηκε: ${fe(val)} ✓`); rDash();
+}
+function categoryBudgetRow(label, category, catBudget, catSpent, viewYear, editable){
+  const catRemaining = catBudget - catSpent;
+  const budgetCell = editable
+    ? `<div style="display:flex;gap:6px;align-items:center">
+        <input class="fi" type="number" min="0" step="0.01" id="catBudgetInput_${category}" value="${catBudget||''}" placeholder="π.χ. 5000" style="width:110px;height:30px;font-size:12px">
+        <button class="btn bsm bi" onclick="setCategoryBudget('${category}',${viewYear})" title="Αποθήκευση"><i class="ti ti-device-floppy"></i></button>
+      </div>`
+    : (catBudget>0 ? fe(catBudget) : '<span style="color:var(--txt2)">ορίζεται πάνω</span>');
+  return `<tr>
+    <td style="font-weight:700">${label}</td>
+    <td>${budgetCell}</td>
+    <td class="num">${fe(catSpent)}</td>
+    <td class="num" style="font-weight:700;color:${catBudget>0?(catRemaining<0?'var(--rtxt)':'var(--otxt)'):'var(--txt2)'}">${catBudget>0?fe(catRemaining):'—'}</td>
+  </tr>`;
+}
 function renderBudgetCard(curYear, spentThisYearForCurrent){
   const wrap = document.getElementById('budgetCard');
   if(!wrap) return;
   if(_budgetViewYear===null) _budgetViewYear = curYear;
   const viewYear = _budgetViewYear;
-  const spentThisYear = ST.orders.filter(o=>orderYear(o)===viewYear).reduce((s,o)=>s+n(o.cost),0);
+  const ordersThisViewYear = ST.orders.filter(o=>orderYear(o)===viewYear);
+  const spentThisYear = ordersThisViewYear.reduce((s,o)=>s+n(o.cost),0);
+  const spentService = ordersThisViewYear.filter(o=>orderSection(o,'service')).reduce((s,o)=>s+n(o.cost),0);
+  const spentKitchen = ordersThisViewYear.filter(o=>orderSection(o,'kitchen')).reduce((s,o)=>s+n(o.cost),0);
   const budget = n(ST.budgets[viewYear]);
   const remaining = budget - spentThisYear;
   const pctUsed = budget>0 ? Math.min(100, Math.round(spentThisYear/budget*100)) : 0;
+
+  // Λινά/Γραφική Ύλη/Beach Experience each carry their own separate budget — Σέρβις & Κουζίνα's
+  // "main" spend is the residual (total minus those three), so the four categories partition
+  // the grand total cleanly instead of double-counting it.
+  const linenSpent = categoryOrdersSpent('linen', viewYear);
+  const pmSpent = categoryOrdersSpent('pm', viewYear);
+  const beachSpent = categoryOrdersSpent('beach', viewYear);
+  const farmacySpent = categoryOrdersSpent('farmacy', viewYear);
+  const mainSpent = spentThisYear - linenSpent - pmSpent - beachSpent - farmacySpent;
+  const linenBudget = n(ST.categoryBudgets.linen && ST.categoryBudgets.linen[viewYear]);
+  const pmBudget = n(ST.categoryBudgets.pm && ST.categoryBudgets.pm[viewYear]);
+  const beachBudget = n(ST.categoryBudgets.beach && ST.categoryBudgets.beach[viewYear]);
+  const farmacyBudget = n(ST.categoryBudgets.farmacy && ST.categoryBudgets.farmacy[viewYear]);
+  const grandBudget = budget + linenBudget + pmBudget + beachBudget + farmacyBudget;
+  const grandRemaining = grandBudget - spentThisYear;
+  const categoryRowsHtml = categoryBudgetRow('Σέρβις &amp; Κουζίνα', 'main', budget, mainSpent, viewYear, false)
+    + categoryBudgetRow('Λινά', 'linen', linenBudget, linenSpent, viewYear, true)
+    + categoryBudgetRow('Γραφική Ύλη', 'pm', pmBudget, pmSpent, viewYear, true)
+    + categoryBudgetRow('Beach Experience', 'beach', beachBudget, beachSpent, viewYear, true)
+    + categoryBudgetRow('Farmacy', 'farmacy', farmacyBudget, farmacySpent, viewYear, true);
 
   // Year selector options: a reasonable range around current year, plus any years that already have a budget or orders
   const orderYears = new Set(ST.orders.map(o=>orderYear(o)).filter(Boolean));
@@ -3488,8 +3824,23 @@ function renderBudgetCard(curYear, spentThisYearForCurrent){
       <div class="kcard" style="min-width:140px"><div class="klbl">Ξοδεύτηκαν ${viewYear}</div><div class="kval i">${fe(spentThisYear)}</div><div class="ksub">${pctUsed}% του προϋπολογισμού</div></div>
       <div class="kcard" style="min-width:140px"><div class="klbl">Υπόλοιπο ${viewYear}</div><div class="kval ${remaining<0?'r':'g'}">${fe(remaining)}</div><div class="ksub">${remaining<0?'υπέρβαση προϋπολογισμού':'διαθέσιμο'}</div></div>
       ` : ''}
+      <div class="kcard" style="min-width:140px"><div class="klbl">Ξοδεύτηκαν ${viewYear} — Σέρβις</div><div class="kval i">${fe(spentService)}</div><div class="ksub">μόνο outlets σέρβις</div></div>
+      <div class="kcard" style="min-width:140px"><div class="klbl">Ξοδεύτηκαν ${viewYear} — Κουζίνα</div><div class="kval i">${fe(spentKitchen)}</div><div class="ksub">μόνο outlets κουζίνας</div></div>
     </div>
     ${budget>0 ? `<div class="pbar" style="height:8px;margin-bottom:16px"><div class="pf" style="width:${pctUsed}%;background:${pctUsed<70?'var(--otxt)':pctUsed<100?'var(--wtxt)':'var(--rtxt)'}"></div></div>` : ''}
+    <div style="font-size:11px;font-weight:600;color:var(--txt2);margin-bottom:8px">ΠΡΟΫΠΟΛΟΓΙΣΜΟΣ ΑΝΑ ΚΑΤΗΓΟΡΙΑ (${viewYear})</div>
+    <div style="font-size:11px;color:var(--txt2);margin-bottom:8px">Σέρβις &amp; Κουζίνα μοιράζονται τον προϋπολογισμό που ορίζεται πάνω — Λινά, Γραφική Ύλη και Beach Experience έχουν ο καθένας δικό του, ξεχωριστό προϋπολογισμό εδώ.</div>
+    <div class="tw" style="margin-bottom:16px"><table><thead><tr>
+      <th>Κατηγορία</th><th>Προϋπολογισμός €</th><th class="num">Ξοδεύτηκαν €</th><th class="num">Υπόλοιπο €</th>
+    </tr></thead><tbody>
+      ${categoryRowsHtml}
+      <tr style="background:var(--ibg);font-weight:700">
+        <td>ΣΥΝΟΛΟ</td>
+        <td>${grandBudget>0?fe(grandBudget):'—'}</td>
+        <td class="num">${fe(spentThisYear)}</td>
+        <td class="num" style="color:${grandBudget>0?(grandRemaining<0?'var(--rtxt)':'var(--otxt)'):'var(--txt2)'}">${grandBudget>0?fe(grandRemaining):'—'}</td>
+      </tr>
+    </tbody></table></div>
     <div style="font-size:11px;font-weight:600;color:var(--txt2);margin-bottom:8px">ΣΥΓΚΡΙΣΗ ΕΤΩΝ</div>
     <div class="tw"><table><thead><tr>
       <th>Έτος</th><th class="num">Προϋπολογισμός €</th><th class="num">Ξοδεύτηκαν €</th><th class="num">Υπόλοιπο €</th>
@@ -3571,7 +3922,7 @@ function renderOutletValueDamageTable(curYear){
   // its own equipment. Feeding this into the "needs attention" rate below means a bar/
   // restaurant with real shortfalls still surfaces even before anything is logged as Φθορά.
   const deficitByOutlet = {};
-  ST.movements.filter(m=>m.type==='Adjustment' && (m.note||'').startsWith('Απογραφή ') && m.from && m.from!=='Adjustment' && !ST.items.find(i=>i.id===m.itemId)?.isLinen && !ST.items.find(i=>i.id===m.itemId)?.isPM).forEach(m=>{
+  ST.movements.filter(m=>m.type==='Adjustment' && (m.note||'').startsWith('Απογραφή ') && m.from && m.from!=='Adjustment' && !ST.items.find(i=>i.id===m.itemId)?.isLinen && !ST.items.find(i=>i.id===m.itemId)?.isPM && !ST.items.find(i=>i.id===m.itemId)?.isFarmacy).forEach(m=>{
     if(!deficitByOutlet[m.from]) deficitByOutlet[m.from] = {qty:0, val:0};
     deficitByOutlet[m.from].qty += n(m.qty);
     deficitByOutlet[m.from].val += n(m.qty)*n(m.price);
@@ -3593,7 +3944,7 @@ function renderOutletValueDamageTable(curYear){
       dmgCost = dmgs.reduce((s,d)=>s+n(d.cost),0);
     }
     let totalHandled = 0;
-    ST.items.forEach(i=>{ if(i.isLinen || i.isPM) return; totalHandled += outletOpenStock(i.id, outlet) + outletTotalCharged(i.id, outlet); });
+    ST.items.forEach(i=>{ if(i.isLinen || i.isPM || i.isFarmacy) return; totalHandled += outletOpenStock(i.id, outlet) + outletTotalCharged(i.id, outlet); });
     const equipRate = totalHandled>0 ? (dmgQty/totalHandled*100) : null;
     const dailyCovers = n(ST.outletCovers[outlet]);
     const coversSoFar = dailyCovers * season.elapsed;
@@ -3684,7 +4035,7 @@ function renderOutletValueDamageTable(curYear){
   const cheapestBars2 = topCheapestInGroup('BARS', 2);
   const cheapestRests2 = topCheapestInGroup('RESTAURANTS', 2);
   const surplusByOutlet = {};
-  ST.movements.filter(m=>m.type==='Adjustment' && (m.note||'').startsWith('Απογραφή ') && m.to && m.to!=='Adjustment' && !ST.items.find(i=>i.id===m.itemId)?.isLinen && !ST.items.find(i=>i.id===m.itemId)?.isPM).forEach(m=>{
+  ST.movements.filter(m=>m.type==='Adjustment' && (m.note||'').startsWith('Απογραφή ') && m.to && m.to!=='Adjustment' && !ST.items.find(i=>i.id===m.itemId)?.isLinen && !ST.items.find(i=>i.id===m.itemId)?.isPM && !ST.items.find(i=>i.id===m.itemId)?.isFarmacy).forEach(m=>{
     if(!surplusByOutlet[m.to]) surplusByOutlet[m.to] = {qty:0, val:0};
     surplusByOutlet[m.to].qty += n(m.qty);
     surplusByOutlet[m.to].val += n(m.qty)*n(m.price);
@@ -3983,12 +4334,12 @@ function rDash(){
       </button>
     </div>`;
   }
-  const whVal = ST.items.filter(i=>!i.isLinen && !i.isPM).reduce((s,i)=>s+wh(i.id)*n(i.price),0);
+  const whVal = ST.items.filter(i=>!i.isLinen && !i.isPM && !i.isFarmacy).reduce((s,i)=>s+wh(i.id)*n(i.price),0);
   const outVal = totalOutletsValue();
   const curYear = new Date().getFullYear();
   const dmgsThisYear = ST.damages.filter(d=>extractYear(d.date)===curYear);
   const dmgCost = dmgsThisYear.reduce((s,d)=>s+n(d.cost),0);
-  const belowPar = ST.items.filter(i=>!i.isLinen && !i.isPM && i.par>0 && totalStock(i.id)<i.par && !hasActiveOrder(i.id)).length;
+  const belowPar = ST.items.filter(i=>!i.isLinen && !i.isPM && !i.isFarmacy && i.par>0 && totalStock(i.id)<i.par && !hasActiveOrder(i.id)).length;
   const pending = ST.orders.filter(o=>o.status==='Ordered'||o.status==='Partial').length;
   const pendingReq = ST.requests.filter(r=>r.status==='pending').length;
   const ordersThisYear = ST.orders.filter(o=>orderYear(o)===curYear);
@@ -3999,7 +4350,7 @@ function rDash(){
     Object.values(ST.counts[p]?.submissions||{}).forEach(sub=>{ if(sub.status==='pending') pendingCounts++; });
   });
   document.getElementById('kpis').innerHTML = `
-    <div class="kcard"><div class="klbl">Κωδικοί εξοπλισμού</div><div class="kval">${fm(ST.items.filter(i=>!i.isLinen && !i.isPM).length)}</div><div class="ksub">σύνολο ενεργοί</div></div>
+    <div class="kcard"><div class="klbl">Κωδικοί εξοπλισμού</div><div class="kval">${fm(ST.items.filter(i=>!i.isLinen && !i.isPM && !i.isFarmacy).length)}</div><div class="ksub">σύνολο ενεργοί</div></div>
     <div class="kcard" style="cursor:pointer" onclick="goToBelowPar()"><div class="klbl">Κάτω από Par</div><div class="kval r">${fm(belowPar)}</div><div class="ksub">χρειάζονται παραγγελία</div></div>
     <div class="kcard" style="cursor:pointer" onclick="go('warehouse', document.getElementById('niWarehouse'))"><div class="klbl">Αξία Αποθήκης</div><div class="kval g">${fe(whVal)}</div><div class="ksub">τρέχουσα αξία</div></div>
     <div class="kcard" style="cursor:pointer" onclick="goToOutletsGeneral()"><div class="klbl">Αξία Outlets</div><div class="kval g">${fe(outVal)}</div><div class="ksub">σύνολο εξοπλισμού</div></div>
@@ -4078,7 +4429,7 @@ function padjPreview(){
   const round = document.getElementById('padjRound')?.value||'2';
   if(isNaN(pct)) return;
 
-  const items = ST.items.filter(i=>!i.isLinen && !i.isPM).filter(i=> !cat || i.cat===cat).filter(i=>n(i.price)>0);
+  const items = ST.items.filter(i=>!i.isLinen && !i.isPM && !i.isFarmacy).filter(i=> !cat || i.cat===cat).filter(i=>n(i.price)>0);
   const mult  = 1 + pct/100;
 
   const tbl = document.getElementById('padjPreviewTbl');
@@ -4124,7 +4475,7 @@ function applyPriceAdj(){
   const round = document.getElementById('padjRound')?.value||'2';
   if(isNaN(pct)){ toast('Μη έγκυρο ποσοστό','warn'); return; }
 
-  const items = ST.items.filter(i=>!i.isLinen && !i.isPM).filter(i=> !cat || i.cat===cat).filter(i=>n(i.price)>0);
+  const items = ST.items.filter(i=>!i.isLinen && !i.isPM && !i.isFarmacy).filter(i=> !cat || i.cat===cat).filter(i=>n(i.price)>0);
   if(!items.length){ toast('Δεν βρέθηκαν κωδικοί','warn'); return; }
 
   const catLabel = cat ? `κατηγορία "${cat}"` : 'όλες τις κατηγορίες';
@@ -4267,24 +4618,20 @@ function rInv(){
   const sectionFlt = document.getElementById('invSectionFlt')?.value || '';
   const flt = document.getElementById('invFlt').value;
   const mealFlt = document.getElementById('invMealFlt')?.value || '';
+  const beachLogin = isBeachOutletLogin();
   let fi = ST.items.filter(i=>{
-    if(i.isLinen || i.isPM) return false;
+    // Beach Experience login: scoped to its own equipment only (dept='beach' already excludes
+    // Linen/PM/Farmacy) — Farmacy has its own dedicated screen/nav item for this login, same
+    // as it does for the F&B Manager, rather than being mixed into the equipment list here.
+    if(beachLogin){ if(!itemMatchesDept(i,'beach')) return false; }
+    else if(i.isLinen || i.isPM || i.isFarmacy) return false;
     if(q && !fuzzyMatch(i.id,q) && !fuzzyMatch(i.desc,q) && !fuzzyMatch(i.supplier,q) && !fuzzyMatch(i.alias,q) && !fuzzyMatch(i.invoiceName,q) && !fuzzyMatch(i.supplierCode,q)) return false;
     if(cat && i.cat!==cat) return false;
     if(outF && !itemOutlets(i).includes(outF)) return false;
-    if(sectionFlt){
-      const outs = itemOutlets(i);
-      const kitchens = OUTLET_GROUPS.KITCHENS || [];
-      // Unassigned items (outs.length===0) are the existing app-wide "applies everywhere"
-      // convention — they stay visible under both Σέρβις and Κουζίνα, same as every other
-      // outlet-scoped view (Counts, Requests, etc.) already treats them.
-      if(outs.length>0){
-        const inKitchen = outs.some(o=>kitchens.includes(o));
-        const inService = outs.some(o=>!kitchens.includes(o));
-        if(sectionFlt==='kitchen' && !inKitchen) return false;
-        if(sectionFlt==='service' && !inService) return false;
-      }
-    }
+    // Unassigned items ("applies everywhere") stay visible under every section, same as every
+    // other outlet-scoped view (Counts, Requests, etc.) already treats them — itemMatchesDept()
+    // (shared with the procurement screens' department filter) already encodes that.
+    if(sectionFlt && !itemMatchesDept(i, sectionFlt)) return false;
     if(mealFlt && i.mealPeriod!==mealFlt) return false;
     const t=totalStock(i.id);
     if(flt==='par' && !(i.par>0&&t<i.par)) return false;
@@ -4309,6 +4656,8 @@ function rInv(){
         <button class="btn bsm ${itemInvoiceCount(i.id)>0?'bi':'br'}" onclick="goToItemInvoices('${i.id}')" title="${itemInvoiceCount(i.id)>0?'Τιμολόγια αυτού του κωδικού ('+itemInvoiceCount(i.id)+')':'⚠ Δεν έχουν περαστεί τιμολόγια για αυτόν τον κωδικό'}"><i class="ti ti-receipt"></i></button>
         <button class="btn bsm bw" onclick="openEdit('${i.id}')" title="Επεξεργασία"><i class="ti ti-dots"></i></button>
         <button class="btn bsm br" onclick="deleteItem('${i.id}')" title="Διαγραφή"><i class="ti ti-x"></i></button>
+      </div>` : beachLogin ? `<div class="act-btns">
+        <button class="btn bsm bi" onclick="openEquipCharge('${i.id}')" title="Χρέωση σε outlet"><i class="ti ti-truck-delivery"></i></button>
       </div>` : '';
     return `<tr style="${inactive?'opacity:.5':''}">
       <td class="num" style="font-size:11px;color:var(--txt2)">${idx+1}</td>
@@ -4316,7 +4665,7 @@ function rInv(){
       <td><code style="font-size:11px;background:var(--bg2);padding:2px 6px;border-radius:4px;font-weight:600">${i.id}</code></td>
       <td style="max-width:170px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap" title="${i.desc}${i.alias?' · '+i.alias:''}${i.invoiceName?' · Τιμολόγιο: '+i.invoiceName:''}${i.supplierCode?' · Κωδ. Προμηθευτή: '+i.supplierCode:''}">${i.desc}${i.alias?`<div style="font-size:10.5px;color:var(--txt2);overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${i.alias}</div>`:''}${i.invoiceName?`<div style="font-size:10.5px;color:var(--itxt);overflow:hidden;text-overflow:ellipsis;white-space:nowrap"><i class="ti ti-receipt" style="font-size:10px"></i> ${i.invoiceName}</div>`:''}${i.supplierCode?`<div style="font-size:10.5px;color:var(--txt2);overflow:hidden;text-overflow:ellipsis;white-space:nowrap"><i class="ti ti-barcode" style="font-size:10px"></i> ${i.supplierCode}</div>`:''}</td>
       <td><span class="pill pg" style="font-size:10px">${i.cat}</span> ${mealPeriodBadge(i)}</td>
-      <td>${outletStockBreakdown(i)}</td>
+      <td>${outletStockBreakdown(i, beachLogin ? OUTLET_GROUPS.BEACH : null)}</td>
       <td class="num" style="font-weight:600">${fm(whQ)}${isFB() ? ` <button class="btn bsm bw" style="height:20px;width:20px;padding:0;vertical-align:middle" onclick="directEditWarehouseQty('${i.id}')" title="Άμεση διόρθωση ποσότητας αποθήκης"><i class="ti ti-pencil" style="font-size:10px"></i></button>` : ''}</td>
       <td class="num">${fm(outQ)}</td>
       <td class="num" style="color:var(--itxt);font-weight:600">${charged>0?fm(charged):'<span style="color:var(--txt2)">—</span>'}</td>
@@ -4589,18 +4938,18 @@ function rWH(){
   const iss=id=>ST.movements.filter(m=>m.itemId===id&&(m.type==='Outlet Charge'||m.type==='Transfer')&&m.from==='Warehouse').reduce((s,m)=>s+n(m.qty),0);
   const ret=id=>ST.movements.filter(m=>m.itemId===id&&m.type==='Return'&&m.to==='Warehouse').reduce((s,m)=>s+n(m.qty),0);
   let fi = ST.items.filter(i=>{
-    if(i.isLinen || i.isPM) return false;
+    if(i.isLinen || i.isPM || i.isFarmacy) return false;
     if(q && !fuzzyMatch(i.id,q) && !fuzzyMatch(i.desc,q)) return false;
     const w=wh(i.id);
     if(flt==='low' && !(i.par>0&&w<i.par)) return false;
     if(flt==='ok' && i.par>0&&w<i.par) return false;
     return true;
   });
-  const whTotalVal = ST.items.filter(i=>!i.isLinen && !i.isPM).reduce((s,i)=>s+wh(i.id)*n(i.price),0);
-  const whTotalQty = ST.items.filter(i=>!i.isLinen && !i.isPM).reduce((s,i)=>s+Math.max(0,wh(i.id)),0);
-  const belowParCount = ST.items.filter(i=>!i.isLinen && !i.isPM && i.par>0&&wh(i.id)<i.par).length;
+  const whTotalVal = ST.items.filter(i=>!i.isLinen && !i.isPM && !i.isFarmacy).reduce((s,i)=>s+wh(i.id)*n(i.price),0);
+  const whTotalQty = ST.items.filter(i=>!i.isLinen && !i.isPM && !i.isFarmacy).reduce((s,i)=>s+Math.max(0,wh(i.id)),0);
+  const belowParCount = ST.items.filter(i=>!i.isLinen && !i.isPM && !i.isFarmacy && i.par>0&&wh(i.id)<i.par).length;
   const belowBufferCount = ST.items.filter(i=>{
-    if(i.isLinen || i.isPM) return false;
+    if(i.isLinen || i.isPM || i.isFarmacy) return false;
     const bp = n(i.whBufferPct);
     if(!(bp>0 && n(i.par)>0)) return false;
     const target = Math.round(n(i.par)*bp/100);
@@ -4709,7 +5058,7 @@ function rWhCount(){
   const q = (document.getElementById('whCountQ').value||'').toLowerCase();
   const cat = catSel?.value||'';
   const fi = ST.items.filter(i=>{
-    if(i.isLinen || i.isPM) return false;
+    if(i.isLinen || i.isPM || i.isFarmacy) return false;
     if(q && !fuzzyMatch(i.id,q) && !fuzzyMatch(i.desc,q)) return false;
     if(cat && i.cat!==cat) return false;
     return true;
@@ -4747,7 +5096,7 @@ function rWhCount(){
 // as exportCountExcel() for outlets, scoped to warehouse-only items (no linens, no PM) and with
 // no outlet sectioning since there's only the one warehouse.
 function exportWhCountExcel(){
-  const itemsHere = ST.items.filter(i=>!i.isLinen && !i.isPM);
+  const itemsHere = ST.items.filter(i=>!i.isLinen && !i.isPM && !i.isFarmacy);
   if(!itemsHere.length){ toast('Δεν βρέθηκαν κωδικοί για εξαγωγή','warn'); return; }
   const dateLabel = ST.warehouseCount.date ? new Date(ST.warehouseCount.date).toLocaleDateString('el-GR') : '___________';
 
@@ -4802,7 +5151,7 @@ function exportWhCountExcel(){
 // Real, editable .xlsx with embedded photos — same approach as exportCountXLSX() for outlets.
 async function exportWhCountXLSX(){
   if(typeof ExcelJS==='undefined'){ toast('Χρειάζεται σύνδεση στο internet για λήψη σε Excel','warn'); return; }
-  const itemsHere = ST.items.filter(i=>!i.isLinen && !i.isPM);
+  const itemsHere = ST.items.filter(i=>!i.isLinen && !i.isPM && !i.isFarmacy);
   if(!itemsHere.length){ toast('Δεν βρέθηκαν κωδικοί για εξαγωγή','warn'); return; }
 
   toast('Δημιουργία αρχείου Excel...');
@@ -5055,7 +5404,7 @@ function rOuts(){
   // hide it once the manager drills into a specific outlet/group/search.
   if(statsCard) statsCard.style.display = showGroups ? '' : 'none';
   if(showGroups){
-    const outletEquipValue = outlet => ST.items.filter(i=>!i.isLinen && !i.isPM).reduce((s,i)=>s+outletQty(i.id,outlet)*n(i.price),0);
+    const outletEquipValue = outlet => ST.items.filter(i=>!i.isLinen && !i.isPM && !i.isFarmacy).reduce((s,i)=>s+outletQty(i.id,outlet)*n(i.price),0);
     const barsVal = OUTLET_GROUPS.BARS.reduce((s,o)=>s+outletEquipValue(o),0);
     const restVal = OUTLET_GROUPS.RESTAURANTS.reduce((s,o)=>s+outletEquipValue(o),0);
     const roomServiceVal = outletEquipValue('Room Service');
@@ -5083,8 +5432,8 @@ function rOuts(){
   if(showGroups){
     for(const gname of groupOrder){
       const gOutlets = OUTLET_GROUPS[gname];
-      const gTotal = gOutlets.reduce((s,o)=>s+ST.items.filter(i=>!i.isLinen && !i.isPM).reduce((ss,i)=>ss+outletQty(i.id,o),0),0);
-      const gVal = gOutlets.reduce((s,o)=>s+ST.items.filter(i=>!i.isLinen && !i.isPM).reduce((ss,i)=>ss+outletQty(i.id,o)*n(i.price),0),0);
+      const gTotal = gOutlets.reduce((s,o)=>s+ST.items.filter(i=>!i.isLinen && !i.isPM && !i.isFarmacy).reduce((ss,i)=>ss+outletQty(i.id,o),0),0);
+      const gVal = gOutlets.reduce((s,o)=>s+ST.items.filter(i=>!i.isLinen && !i.isPM && !i.isFarmacy).reduce((ss,i)=>ss+outletQty(i.id,o)*n(i.price),0),0);
       html += `<div style="padding:8px 0 6px;margin-bottom:4px;display:flex;align-items:center;gap:10px">
         <div style="font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--itxt);background:var(--ibg);padding:4px 12px;border-radius:20px">${gname}</div>
         <div style="font-size:12px;color:var(--txt2)">${gOutlets.length} outlets · <b style="color:var(--txt)">${fm(gTotal)}</b> τεμ. · <b style="color:var(--txt)">${fe(gVal)}</b></div>
@@ -5136,9 +5485,9 @@ function rKitchens(){
   const showAll = !sel && !q;
   if(statsCard) statsCard.style.display = showAll ? '' : 'none';
   if(showAll){
-    const kitchenEquipValue = outlet => ST.items.filter(i=>!i.isLinen && !i.isPM).reduce((s,i)=>s+outletQty(i.id,outlet)*n(i.price),0);
+    const kitchenEquipValue = outlet => ST.items.filter(i=>!i.isLinen && !i.isPM && !i.isFarmacy).reduce((s,i)=>s+outletQty(i.id,outlet)*n(i.price),0);
     const totalVal = kitchens.reduce((s,o)=>s+kitchenEquipValue(o),0);
-    const totalQty = kitchens.reduce((s,o)=>s+ST.items.filter(i=>!i.isLinen && !i.isPM).reduce((ss,i)=>ss+outletQty(i.id,o),0),0);
+    const totalQty = kitchens.reduce((s,o)=>s+ST.items.filter(i=>!i.isLinen && !i.isPM && !i.isFarmacy).reduce((ss,i)=>ss+outletQty(i.id,o),0),0);
     document.getElementById('kitStatsGrid').innerHTML = `
       <div class="kcard"><div class="klbl">Συνολική Αξία Κουζινών</div><div class="kval g">${fe(totalVal)}</div><div class="ksub">${kitchens.length} κουζίνες</div></div>
       <div class="kcard"><div class="klbl">Σύνολο Τεμαχίων</div><div class="kval">${fm(totalQty)}</div></div>
@@ -5152,7 +5501,7 @@ function rKitchens(){
 // ── Outlet Par Stock helpers ────────────────────────────────────────────
 function setOutletParFromCurrentStock(outlet){
   if(!isFB()) return;
-  const items = ST.items.filter(i=> !i.isLinen && !i.isPM && outletQty(i.id, outlet) > 0);
+  const items = ST.items.filter(i=> !i.isLinen && !i.isPM && !i.isFarmacy && outletQty(i.id, outlet) > 0);
   if(!items.length){ toast('Δεν υπάρχει stock σε αυτό το outlet','warn'); return; }
   if(!confirm(`Ορισμός Outlet Par από τρέχον stock;\n\nΘα οριστεί σαν outlet par η τρέχουσα ποσότητα για ${items.length} κωδικούς στο "${outlet}".\n\nΟποιαδήποτε υπάρχοντα outlet par θα αντικατασταθούν.\n\nΣυνέχεια;`)) return;
   if(!ST.outletPar) ST.outletPar = {};
@@ -5529,7 +5878,10 @@ function toggleBelowParFilter(){
 }
 
 function clearPoQtys(){
-  document.querySelectorAll('.po-qty-input,.po-price-input').forEach(inp=>inp.value='');
+  // Scoped to this table — .po-price-input is reused by the Pending/Received order screens,
+  // whose fields this must not blank out.
+  const tbl = document.getElementById('poItemListTbl');
+  if(tbl) tbl.querySelectorAll('.po-qty-input,.po-price-input').forEach(inp=>inp.value='');
   updatePoSelCount();
   toast('Ποσότητες καθαρίστηκαν');
 }
@@ -5540,11 +5892,17 @@ function clearPoQtys(){
 function rPOOverview(){
   const q = (document.getElementById('poOverviewQ')?.value||'').toLowerCase();
   const statusFlt = document.getElementById('poOverviewStatusFlt')?.value||'';
+  // Unlike the other two order screens, this one already shows every department by default
+  // (nothing excluded) — so the dropdown only narrows anything down when a specific department
+  // is actually picked, rather than redefining what "" means here.
+  const deptFlt = document.getElementById('poOverviewDeptFlt')?.value||'';
+  const costCenterFlt = document.getElementById('poOverviewCostCenterFlt')?.value||'';
   const items = ST.items.filter(i=>{
+    if(deptFlt && !itemMatchesDept(i, deptFlt)) return false;
     if(q && !fuzzyMatch(i.id,q) && !fuzzyMatch(i.desc,q) && !fuzzyMatch(i.cat,q)) return false;
     return true;
   }).map(i=>{
-    const itemOrders = ST.orders.filter(o=>o.itemId===i.id);
+    const itemOrders = ST.orders.filter(o=>o.itemId===i.id && (!costCenterFlt || (o.costCenter||'')===costCenterFlt));
     const ordQty = itemOrders.reduce((s,o)=>s+n(o.ordQty),0);
     const recQty = itemOrders.reduce((s,o)=>s+n(o.recQty||0),0);
     const fullyReceived = itemOrders.length>0 && ordQty>0 && recQty>=ordQty;
@@ -5591,19 +5949,54 @@ function rPOOverview(){
   document.getElementById('poOverviewCnt').textContent = `${items.length} κωδικοί`;
 }
 
+// Shared by the Inventory Σέρβις/Κουζίνα/Beach Experience section filter and the "Νέα
+// Παραγγελία"/Pending Orders department filter (via orderMatchesDept, for existing orders) —
+// "" (Εξοπλισμός/Όλα) keeps the original equipment-only scope; Λινά and Γραφική Ύλη still have
+// their own dedicated order-entry tabs too, this is just an additional, more consolidated way
+// to place an order for them without switching tabs.
+function itemMatchesDept(it, dept){
+  if(dept==='linen') return !!it.isLinen;
+  if(dept==='pm') return !!it.isPM;
+  if(dept==='farmacy') return !!it.isFarmacy;
+  if(dept==='beach') return !it.isLinen && !it.isPM && !it.isFarmacy && itemIsBeachExperience(it);
+  if(it.isLinen || it.isPM || it.isFarmacy) return false;
+  if(!dept) return true;
+  if(itemIsBeachExperience(it)) return false; // Beach Experience has its own filter/budget — never also Σέρβις or Κουζίνα
+  const outs = itemOutlets(it);
+  const kitchens = OUTLET_GROUPS.KITCHENS || [];
+  if(!outs.length) return true;
+  return dept==='kitchen' ? outs.some(x=>kitchens.includes(x)) : outs.some(x=>!kitchens.includes(x));
+}
+// Falls back to a status derived straight from ST.orders when poItemStatus was never set for
+// this item — covers orders placed through a flow that (at the time) didn't update it (an older
+// bug in submitPMBatchPO()/submitLinenBatchPO(), now fixed going forward, but already-placed
+// orders never got backfilled) as well as any future gap of the same shape. An explicitly-set
+// poItemStatus (including a manual override via the dropdown) always takes priority.
+function effectivePoItemStatus(itemId){
+  const ps = (ST.poItemStatus||{})[itemId];
+  if(ps && ps.status) return ps.status;
+  const itemOrders = ST.orders.filter(o=>o.itemId===itemId);
+  if(!itemOrders.length) return '';
+  const ordQty = itemOrders.reduce((s,o)=>s+n(o.ordQty),0);
+  const recQty = itemOrders.reduce((s,o)=>s+n(o.recQty||0),0);
+  if(ordQty>0 && recQty>=ordQty) return 'received';
+  if(itemOrders.some(o=>o.status==='Ordered'||o.status==='Partial')) return 'pending';
+  return '';
+}
 function rPOItemList(){
   const q = (document.getElementById('poItemQ')?.value||'').toLowerCase();
   const cat = document.getElementById('poItemCat')?.value||'';
   const statusFlt = document.getElementById('poStatusFlt')?.value||'';
+  const deptFlt = document.getElementById('poItemDeptFlt')?.value||'';
   let items = ST.items.filter(i=>{
-    if(i.isLinen || i.isPM) return false;
+    if(!itemMatchesDept(i, deptFlt)) return false;
     if(q && !fuzzyMatch(i.id,q) && !fuzzyMatch(i.desc,q) && !fuzzyMatch(i.cat,q)) return false;
     if(cat && i.cat!==cat) return false;
     if(!ST.poItemStatus) ST.poItemStatus = {};
-    const ps = ST.poItemStatus[i.id]||{};
-    if(statusFlt==='need' && ps.status!=='need') return false;
-    if(statusFlt==='pending' && ps.status!=='pending') return false;
-    if(statusFlt==='received' && ps.status!=='received') return false;
+    const effStatus = effectivePoItemStatus(i.id);
+    if(statusFlt==='need' && effStatus!=='need') return false;
+    if(statusFlt==='pending' && effStatus!=='pending') return false;
+    if(statusFlt==='received' && effStatus!=='received') return false;
     if(statusFlt==='belowpar' && !(i.par>0 && totalStock(i.id)<i.par)) return false;
     return true;
   });
@@ -5626,12 +6019,13 @@ function rPOItemList(){
     const gap = i.par>0 ? tot - n(i.par) : null;
     const belowPar = gap!==null && gap<0;
     const ps = (ST.poItemStatus||{})[i.id]||{};
-    const rowBg = rowColors[ps.status||''] || (belowPar ? 'var(--wbg)' : '');
+    const effStatus = effectivePoItemStatus(i.id);
+    const rowBg = rowColors[effStatus] || (belowPar ? 'var(--wbg)' : '');
     const gapHtml = gap===null ? '<span style="color:var(--txt2)">—</span>'
       : gap===0 ? '<span style="color:var(--otxt);font-weight:700">OK</span>'
       : gap>0 ? `<span style="color:var(--otxt);font-weight:600">+${fm(gap)}</span>`
       : `<span style="color:var(--rtxt);font-weight:700">${fm(gap)}</span>`;
-    const selStyle = statusColors[ps.status||''];
+    const selStyle = statusColors[effStatus];
     return `<tr style="${rowBg?'background:'+rowBg:''}">
       <td>${photoThumb(i,34)}</td>
       <td><code style="font-size:11px">${i.id}</code></td>
@@ -5647,10 +6041,10 @@ function rPOItemList(){
         <select style="height:30px;font-size:11.5px;padding:0 6px;border-radius:var(--r);border:1px solid;${selStyle};cursor:pointer;width:120px"
           onchange="setPoItemStatus('${i.id}','status',this.value);rPOItemList()"
           data-id="${i.id}">
-          <option value="" ${!ps.status?'selected':''}>— Χωρίς status —</option>
-          <option value="need" ${ps.status==='need'?'selected':''}>🔴 Need Order</option>
-          <option value="pending" ${ps.status==='pending'?'selected':''}>🟠 Pending Order</option>
-          <option value="received" ${ps.status==='received'?'selected':''}>🟢 Received</option>
+          <option value="" ${!effStatus?'selected':''}>— Χωρίς status —</option>
+          <option value="need" ${effStatus==='need'?'selected':''}>🔴 Need Order</option>
+          <option value="pending" ${effStatus==='pending'?'selected':''}>🟠 Pending Order</option>
+          <option value="received" ${effStatus==='received'?'selected':''}>🟢 Received</option>
         </select>
       </td>
       <td><input type="date" class="fi" style="height:30px;font-size:11.5px;padding:0 6px" value="${ps.orderDate||''}"
@@ -5675,8 +6069,13 @@ function setPoItemStatus(itemId, field, val){
 }
 
 function updatePoSelCount(){
-  const qtyInputs = document.querySelectorAll('.po-qty-input');
-  const priceInputs = document.querySelectorAll('.po-price-input');
+  // Scoped to this one table — .po-price-input is reused (unrelated, independently-handled
+  // inputs) by the Pending/Received order screens, and a plain document-wide query would pull
+  // those in too, desyncing the index-based qty<->price pairing below and showing (or even
+  // submitting, see submitBatchPO) the wrong price for a line.
+  const tbl = document.getElementById('poItemListTbl');
+  const qtyInputs = tbl ? tbl.querySelectorAll('.po-qty-input') : [];
+  const priceInputs = tbl ? tbl.querySelectorAll('.po-price-input') : [];
   let count = 0, grandTotal = 0;
   qtyInputs.forEach((qInp, idx) => {
     const qty = parseInt(qInp.value)||0;
@@ -5707,8 +6106,12 @@ function submitBatchPO(){
   const sup = (document.getElementById('poBatchSup')?.value||'').trim();
   const date = document.getElementById('poBatchDate')?.value||'';
   const seasonYear = parseInt(document.getElementById('poBatchSeasonYear')?.value) || autoSeasonYear(nd());
-  const qtyInputs = document.querySelectorAll('.po-qty-input');
-  const priceInputs = document.querySelectorAll('.po-price-input');
+  const costCenter = document.getElementById('poBatchCostCenter')?.value||'';
+  // Scoped to this one table for the same reason as updatePoSelCount() — otherwise this can
+  // submit real orders at the wrong price, not just display one.
+  const tbl = document.getElementById('poItemListTbl');
+  const qtyInputs = tbl ? tbl.querySelectorAll('.po-qty-input') : [];
+  const priceInputs = tbl ? tbl.querySelectorAll('.po-price-input') : [];
   const lines = [];
   qtyInputs.forEach((inp,idx)=>{
     const qty = parseInt(inp.value);
@@ -5727,7 +6130,7 @@ function submitBatchPO(){
     ST.orders.push({
       id:poId, itemId:id, desc:it.desc||'',
       supplier:sup||it.supplier||'', ordQty:qty, recQty:0,
-      price, cost:qty*price, expectedDate:date, date:nd(), status:'Ordered', seasonYear, batchId
+      price, cost:qty*price, expectedDate:date, date:nd(), status:'Ordered', seasonYear, batchId, costCenter
     });
     // Auto-update per-item status to Pending Order
     if(!ST.poItemStatus) ST.poItemStatus = {};
@@ -5746,7 +6149,7 @@ function submitBatchPO(){
 }
 
 function rPONeeded(){
-  const needed = ST.items.filter(i=>!i.isLinen && !i.isPM && i.par>0 && totalStock(i.id)<i.par && !hasActiveOrder(i.id)).sort((a,b)=>{
+  const needed = ST.items.filter(i=>!i.isLinen && !i.isPM && !i.isFarmacy && i.par>0 && totalStock(i.id)<i.par && !hasActiveOrder(i.id)).sort((a,b)=>{
     const da=n(a.par)-totalStock(a.id), db=n(b.par)-totalStock(b.id);
     return db-da; // worst shortage first
   });
@@ -5854,8 +6257,21 @@ function submitNeededBatchPO(){
   switchPoTab('pending'); badges();
 }
 
+// "" (Όλα) keeps this tab's original scope — equipment only, Λινά/Γραφική Ύλη already have
+// their own dedicated pending-orders tabs — the 3 extra dropdown options below just let that
+// same screen also show one of those departments on its own, without switching tabs.
+function orderMatchesDept(o, dept){
+  const it = ST.items.find(i=>i.id===o.itemId); if(!it) return false;
+  return itemMatchesDept(it, dept);
+}
 function rPOPending(){
-  const fi = ST.orders.filter(o=>(o.status==='Ordered'||o.status==='Partial') && !ST.items.find(i=>i.id===o.itemId)?.isLinen && !ST.items.find(i=>i.id===o.itemId)?.isPM).slice().reverse();
+  const deptFlt = document.getElementById('poPendingDeptFlt')?.value || '';
+  const costCenterFlt = document.getElementById('poPendingCostCenterFlt')?.value || '';
+  const fi = ST.orders.filter(o=>{
+    if(!(o.status==='Ordered'||o.status==='Partial')) return false;
+    if(costCenterFlt && (o.costCenter||'')!==costCenterFlt) return false;
+    return orderMatchesDept(o, deptFlt);
+  }).slice().reverse();
   document.getElementById('poPendingTbl').innerHTML = fi.map(o=>{
     const it=ST.items.find(i=>i.id===o.itemId);
     const pend=Math.max(0,n(o.ordQty)-n(o.recQty));
@@ -5878,6 +6294,7 @@ function rPOPending(){
       <td class="num" style="font-size:11.5px">${fe(o.cost)}</td>
       <td><input type="date" class="fi" style="height:30px;font-size:11.5px;padding:0 6px" value="${o.expectedDate||''}"
         onchange="setOrderDateField('${o.id}','expectedDate',this.value)"></td>
+      <td><select class="fi" style="height:30px;font-size:12px" onchange="setOrderCostCenter('${o.id}',this.value)">${costCenterOptionsHtml(o.costCenter||'')}</select></td>
       <td><span class="pill ${o.status==='Partial'?'pi':'pw'}">${o.status}</span></td>
       <td><div class="act-btns">
         <button class="btn bsm bo" onclick="confirmOrderReceive('${o.id}')" title="Έγκριση παραλαβής"><i class="ti ti-check"></i></button>
@@ -5885,11 +6302,11 @@ function rPOPending(){
         <button class="btn bsm br" onclick="cancelOrder('${o.id}')" title="Ακύρωση"><i class="ti ti-x"></i></button>
       </div></td>
     </tr>`;
-  }).join('') || '<tr><td colspan="15" class="es"><i class="ti ti-check"></i>Δεν υπάρχουν εκκρεμείς παραγγελίες</td></tr>';
+  }).join('') || '<tr><td colspan="16" class="es"><i class="ti ti-check"></i>Δεν υπάρχουν εκκρεμείς παραγγελίες</td></tr>';
 }
 
 function rPOReceived(){
-  const fi = ST.orders.filter(o=>o.status==='Received' && !ST.items.find(i=>i.id===o.itemId)?.isLinen && !ST.items.find(i=>i.id===o.itemId)?.isPM).slice().reverse();
+  const fi = ST.orders.filter(o=>o.status==='Received' && !ST.items.find(i=>i.id===o.itemId)?.isLinen && !ST.items.find(i=>i.id===o.itemId)?.isPM && !ST.items.find(i=>i.id===o.itemId)?.isFarmacy).slice().reverse();
   document.getElementById('poReceivedTbl').innerHTML = fi.map(o=>{
     const it=ST.items.find(i=>i.id===o.itemId);
     return `<tr>
@@ -6036,6 +6453,15 @@ function submitLinenBatchPO(){
       supplier:sup||it.supplier||'', ordQty:qty, recQty:0,
       price, cost:qty*price, expectedDate:date, date:nd(), status:'Ordered', seasonYear, batchId
     });
+    // Same per-item status update the equipment order flow already does — without it, the
+    // "Νέα Παραγγελία" status column (and the "Need/Pending/Received" status filter) can't tell
+    // a linen code just got ordered, even though ST.orders itself is correct.
+    if(!ST.poItemStatus) ST.poItemStatus = {};
+    ST.poItemStatus[id] = {
+      ...(ST.poItemStatus[id]||{}),
+      status:'pending',
+      orderDate: new Date().toISOString().slice(0,10)
+    };
   });
   sch();
   document.querySelectorAll('.po-linen-qty-input,.po-linen-price-input').forEach(inp=>inp.value='');
@@ -6102,7 +6528,7 @@ function setOrderDateField(orderId, field, val){
 }
 
 function exportOrdersCsv(){
-  const orders = ST.orders.filter(o=>!ST.items.find(i=>i.id===o.itemId)?.isLinen && !ST.items.find(i=>i.id===o.itemId)?.isPM);
+  const orders = ST.orders.filter(o=>!ST.items.find(i=>i.id===o.itemId)?.isLinen && !ST.items.find(i=>i.id===o.itemId)?.isPM && !ST.items.find(i=>i.id===o.itemId)?.isFarmacy);
   if(!orders.length){ toast('Δεν υπάρχουν παραγγελίες εξοπλισμού για export','warn'); return; }
   const rows = [['Κωδικός','Περιγραφή','Τιμή','Προμηθευτής','Ποσότητα Παραγγελίας','Ποσότητα σε Outlets','Ποσότητα Αποθήκης','Συνολική Ποσότητα Ξενοδοχείου','Outlets που το χρησιμοποιούν']];
   orders.forEach(o=>{
@@ -6119,7 +6545,7 @@ function exportOrdersCsv(){
 }
 
 function exportOrdersExcel(){
-  const fi = ST.orders.filter(o=>!ST.items.find(i=>i.id===o.itemId)?.isLinen && !ST.items.find(i=>i.id===o.itemId)?.isPM).slice().reverse();
+  const fi = ST.orders.filter(o=>!ST.items.find(i=>i.id===o.itemId)?.isLinen && !ST.items.find(i=>i.id===o.itemId)?.isPM && !ST.items.find(i=>i.id===o.itemId)?.isFarmacy).slice().reverse();
   if(!fi.length){ toast('Δεν υπάρχουν παραγγελίες εξοπλισμού για export','warn'); return; }
 
   // Build printable HTML report (photos render correctly in browser/HTML)
@@ -6393,13 +6819,21 @@ function editOrder(id){
   const newPriceStr = prompt(`Τιμή μονάδας € (τρέχουσα: ${n(o.price).toFixed(2)}):`, n(o.price).toFixed(2));
   if(newPriceStr===null) return;
   const newPrice = parseFloat(newPriceStr)||n(o.price);
+  // Orders auto-tag their season from the date they were placed (e.g. Γραφική Ύλη/PM orders
+  // always do; equipment/linen batches default to it too unless a season was explicitly picked
+  // at creation) — this lets a specific order be moved to a different season's budget afterward,
+  // e.g. one placed in an outgoing season but meant for the next one.
+  const newSeasonStr = prompt(`Σεζόν παραγγελίας, για τον προϋπολογισμό (τρέχουσα: ${orderYear(o)}):`, orderYear(o));
+  if(newSeasonStr===null) return;
+  const newSeason = parseInt(newSeasonStr) || orderYear(o);
   o.ordQty = newQty;
   o.price = newPrice;
   o.cost = newQty * newPrice;
+  o.seasonYear = newSeason;
   if(n(o.recQty||0)>=newQty) o.status='Received';
   else if(n(o.recQty||0)>0) o.status='Partial';
   else o.status='Ordered';
-  sch(); toast(`${o.id} ενημερώθηκε: ${newQty} τεμ. × €${newPrice.toFixed(2)} ✓`); rPO(); badges();
+  sch(); toast(`${o.id} ενημερώθηκε: ${newQty} τεμ. × €${newPrice.toFixed(2)} — σεζόν ${newSeason} ✓`); rPO(); badges();
 }
 
 function cancelOrder(id){
@@ -6588,6 +7022,10 @@ function rCount(){
     if(hasPendingForFB && !outF) return;
     const itemsHere = ST.items.filter(i=>{
       if(isLinenPeriod && !i.isLinen) return false; // linen periods count linens only; equipment periods count everything, linens included, per outlet charge
+      // Beach Experience login counts only its own scope (Beach equipment + Farmacy) — unassigned
+      // items normally "apply everywhere" (Γραφική Ύλη, generic office supplies, etc.) but have
+      // nothing to do with this outlet, so they're excluded here specifically for this login.
+      if(isBeachOutletLogin() && !(itemMatchesDept(i,'beach') || i.isFarmacy)) return false;
       if(q && !fuzzyMatch(i.id,q) && !fuzzyMatch(i.desc,q) && !fuzzyMatch(i.cat,q) && !fuzzyMatch(i.alias,q)) return false;
       if(i.hiddenFromOutlets) return false; // discontinued codes hidden by F&B Manager
       // Same scoping for both roles: only items this outlet actually works with, or already has stock of
@@ -6772,6 +7210,7 @@ function rCount(){
         const it = ST.items.find(i=>i.id===x.itemId);
         const qty = Math.abs(x.netDiff);
         const cost = qty * n(it?.price);
+        const alreadyLogged = isLoss && isNetLossAlreadyLogged(_curCountPeriod, x.itemId);
         return `<div style="display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid var(--bdr)">
           ${photoThumb(it,30)}
           <div style="flex:1;min-width:0">
@@ -6782,7 +7221,10 @@ function rCount(){
             <div style="font-weight:700;font-size:13px;color:${isLoss?'var(--rtxt)':'var(--itxt)'}">${isLoss?'-':'+'}${qty} τεμ.</div>
             <div style="font-size:10.5px;color:var(--txt2)">${fe(cost)}</div>
           </div>
-          ${isLoss && !isJuly ? `<button class="btn bsm br" onclick="logNetLossAsDamage('${_curCountPeriod}','${x.itemId}',${qty})" title="Καταχώρηση στις Φθορές, ανά outlet"><i class="ti ti-plus"></i>Φθορές</button>` : ''}
+          ${isLoss && !isJuly ? (alreadyLogged
+            ? `<span class="pill po" style="white-space:nowrap"><i class="ti ti-circle-check"></i> Καταχωρήθηκε</span>`
+            : `<button class="btn bsm br" onclick="logNetLossAsDamage('${_curCountPeriod}','${x.itemId}',${qty})" title="Καταχώρηση στις Φθορές, ανά outlet"><i class="ti ti-plus"></i>Φθορές</button>`
+          ) : ''}
         </div>`;
       }).join('');
       const julyNotice = isJuly
@@ -6793,7 +7235,10 @@ function rCount(){
         <div style="font-size:11.5px;color:var(--txt2);margin-bottom:8px">Υπολογισμένο αθροίζοντας ΟΛΑ τα εγκεκριμένα outlets ανά κωδικό — διαφορές που αλληλοαναιρούνται μεταξύ outlets θεωρούνται μεταφορά εξοπλισμού, όχι απώλεια.${isJuly?'':' Πάτησε "Φθορές" σε μια απώλεια για να καταχωρηθεί στο ιστορικό Φθορών, κατανεμημένη στα outlets που πραγματικά είχαν έλλειμμα.'}</div>
         ${julyNotice}
         ${coverageNote}
-        ${realLoss.length ? `<div style="margin-top:10px;font-weight:700;color:var(--rtxt);font-size:12.5px">Απώλεια (${realLoss.length})</div>${rowsHtml(realLoss,true)}` : ''}
+        ${realLoss.length ? `<div style="margin-top:10px;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap">
+          <div style="font-weight:700;color:var(--rtxt);font-size:12.5px">Απώλεια (${realLoss.length})</div>
+          ${!isJuly && realLoss.some(x=>!isNetLossAlreadyLogged(_curCountPeriod,x.itemId)) ? `<button class="btn bsm br" onclick="logAllNetLossAsDamage('${_curCountPeriod}')" title="Καταχώρηση όλων των μη καταχωρημένων απωλειών σε ένα βήμα"><i class="ti ti-plus"></i>Καταχώρηση Όλων ως Φθορές</button>` : ''}
+        </div>${rowsHtml(realLoss,true)}` : ''}
         ${realSurplus.length ? `<div style="margin-top:10px;font-weight:700;color:var(--itxt);font-size:12.5px">Βρέθηκε επιπλέον (${realSurplus.length})</div>${rowsHtml(realSurplus,false)}` : ''}
         ${!realLoss.length && !realSurplus.length ? `<div style="margin-top:8px;font-size:12.5px;color:var(--otxt)"><i class="ti ti-check"></i> Καμία πραγματική απώλεια — όλες οι διαφορές ήταν μεταφορές μεταξύ outlets ✓</div>` : ''}
       </div>`;
@@ -7308,34 +7753,63 @@ function computeUncountedCodes(period){
   return missing;
 }
 
+// Deterministic id prefix per (period, item) — lets logNetLossAsDamage recognize its own
+// previous entries (to block/replace a re-log instead of piling up duplicate cost every time
+// the button is clicked) and lets the count screen show "already logged" instead of the button.
+function _netLossDamagePrefix(period, itemId){ return 'DMG-NETLOSS-'+period+'-'+itemId+'__'; }
+function isNetLossAlreadyLogged(period, itemId){
+  const prefix = _netLossDamagePrefix(period, itemId);
+  return ST.damages.some(d=>d.id && d.id.startsWith(prefix));
+}
+// Shared by logNetLossAsDamage (one item) and logAllNetLossAsDamage (every unlogged loss at
+// once) — attributes the loss proportionally to outlets that actually showed a shortage
+// (outlets with a surplus received transferred stock and aren't at fault) and pushes the
+// resulting ST.damages entries under this item/period's deterministic id prefix.
+function _logSingleNetLossItem(period, entry){
+  const it = ST.items.find(i=>i.id===entry.itemId); if(!it) return;
+  const qty = Math.abs(entry.netDiff);
+  const deficitOutlets = (entry.perOutlet||[]).filter(o=>o.rawDiff<0);
+  const tagReason = `Ανεξήγητη απώλεια — Απογραφή ${COUNT_LABELS[period]} (καθαρή, μετά συμψηφισμό μεταφορών)`;
+  const prefix = _netLossDamagePrefix(period, entry.itemId);
+  if(!deficitOutlets.length){
+    // Fallback: no clear deficit outlet found, log as unattributed
+    ST.damages.push({id:prefix+'unknown', itemId:entry.itemId, desc:it.desc||'', outlet:'Άγνωστο', qty, cost:qty*n(it.price), reason:tagReason, date:nd()});
+    return;
+  }
+  const totalDeficit = deficitOutlets.reduce((s,o)=>s+Math.abs(o.rawDiff),0);
+  let allocated = 0;
+  deficitOutlets.forEach((o,idx)=>{
+    const isLast = idx===deficitOutlets.length-1;
+    const share = isLast ? (qty-allocated) : Math.round(qty * Math.abs(o.rawDiff)/totalDeficit);
+    allocated += share;
+    if(share<=0) return;
+    ST.damages.push({id:prefix+o.outlet, itemId:entry.itemId, desc:it.desc||'', outlet:o.outlet, qty:share, cost:share*n(it.price), reason:tagReason, date:nd()});
+  });
+}
 function logNetLossAsDamage(period, itemId, qty){
   if(!isFB()) return;
   if(period === 'july'){ toast('Η απογραφή Ιουλίου είναι ενδεικτική — δεν καταχωρείται στις τελικές Φθορές. Περίμενε την απογραφή Νοεμβρίου.','warn'); return; }
-  const it = ST.items.find(i=>i.id===itemId); if(!it) return;
+  if(isNetLossAlreadyLogged(period, itemId)){ toast('Έχει ήδη καταχωρηθεί ως φθορά — δες το Ιστορικό Φθορών','warn'); return; }
   const result = computeCountNetLoss(period);
   const entry = result.items.find(x=>x.itemId===itemId);
-  // Attribute the loss proportionally to outlets that actually showed a shortage
-  // (outlets with a surplus received transferred stock and aren't at fault)
-  const deficitOutlets = (entry?.perOutlet||[]).filter(o=>o.rawDiff<0);
+  if(!entry) return;
   if(!confirm(`Καταχώρηση ${qty} τεμ. ${itemId} ως πραγματική φθορά/απώλεια απογραφής;\n\nΘα κατανεμηθεί στα outlets που είχαν πραγματικό έλλειμμα (όχι σε αυτά που βρήκαν πλεόνασμα) και θα προστεθεί στο ιστορικό Φθορών, ανά outlet.`)) return;
-  const tagReason = `Ανεξήγητη απώλεια — Απογραφή ${COUNT_LABELS[period]} (καθαρή, μετά συμψηφισμό μεταφορών)`;
-  if(!deficitOutlets.length){
-    // Fallback: no clear deficit outlet found, log as unattributed
-    const dmgId = 'DMG-'+(++ST._dmgc||1); ST._dmgc = (ST._dmgc||1);
-    ST.damages.push({id:dmgId, itemId, desc:it.desc||'', outlet:'Άγνωστο', qty, cost:qty*n(it.price), reason:tagReason, date:nd()});
-  } else {
-    const totalDeficit = deficitOutlets.reduce((s,o)=>s+Math.abs(o.rawDiff),0);
-    let allocated = 0;
-    deficitOutlets.forEach((o,idx)=>{
-      const isLast = idx===deficitOutlets.length-1;
-      const share = isLast ? (qty-allocated) : Math.round(qty * Math.abs(o.rawDiff)/totalDeficit);
-      allocated += share;
-      if(share<=0) return;
-      const dmgId = 'DMG-'+(++ST._dmgc||1); ST._dmgc = (ST._dmgc||1);
-      ST.damages.push({id:dmgId, itemId, desc:it.desc||'', outlet:o.outlet, qty:share, cost:share*n(it.price), reason:tagReason, date:nd()});
-    });
-  }
+  _logSingleNetLossItem(period, entry);
   sch(); toast(`Καταχωρήθηκε στις Φθορές — κατανεμημένο ανά outlet ✓`); rCount(); rDmg(); badges();
+}
+// Logs every NOT-yet-logged loss code from the current (approved-outlets) net-loss result in
+// one step, instead of clicking "Φθορές" once per code — same per-outlet attribution logic,
+// just looped, with a single confirmation showing the total count/cost upfront.
+function logAllNetLossAsDamage(period){
+  if(!isFB()) return;
+  if(period === 'july'){ toast('Η απογραφή Ιουλίου είναι ενδεικτική — δεν καταχωρείται στις τελικές Φθορές. Περίμενε την απογραφή Νοεμβρίου.','warn'); return; }
+  const result = computeCountNetLoss(period, false, countScopeOutlets());
+  const pending = result.items.filter(x=>x.netDiff<0 && !isNetLossAlreadyLogged(period, x.itemId));
+  if(!pending.length){ toast('Δεν υπάρχουν νέες απώλειες προς καταχώρηση','warn'); return; }
+  const totalCost = pending.reduce((s,x)=>{ const it=ST.items.find(i=>i.id===x.itemId); return s + Math.abs(x.netDiff)*n(it?.price); },0);
+  if(!confirm(`Καταχώρηση ΟΛΩΝ των απωλειών (${pending.length} κωδικοί, συνολικό κόστος ${fe(totalCost)}) ως πραγματικές φθορές απογραφής;\n\nΘα κατανεμηθούν στα outlets που είχαν πραγματικό έλλειμμα (όχι σε αυτά που βρήκαν πλεόνασμα) και θα προστεθούν στο ιστορικό Φθορών, ανά outlet.`)) return;
+  pending.forEach(entry=>_logSingleNetLossItem(period, entry));
+  sch(); toast(`Καταχωρήθηκαν ${pending.length} κωδικοί στις Φθορές ✓`); rCount(); rDmg(); badges();
 }
 
 function exportCountExcel(){
@@ -7351,6 +7825,7 @@ function exportCountExcel(){
   outlets.forEach((outlet, idx)=>{
     const itemsHere = ST.items.filter(i=>{
       if(isLinenPeriod && !i.isLinen) return false;
+      if(isBeachOutletLogin() && !(itemMatchesDept(i,'beach') || i.isFarmacy)) return false;
       if(i.hiddenFromOutlets) return false;
       const matchesOutlet = itemOutlets(i).length===0 || itemOutlets(i).includes(outlet);
       const sysQty = outletQty(i.id, outlet);
@@ -7438,6 +7913,7 @@ async function exportCountXLSX(){
     outlets.forEach(outlet=>{
       const itemsHere = ST.items.filter(i=>{
         if(isLinenPeriod && !i.isLinen) return false;
+        if(isBeachOutletLogin() && !(itemMatchesDept(i,'beach') || i.isFarmacy)) return false;
         if(i.hiddenFromOutlets) return false;
         const matchesOutlet = itemOutlets(i).length===0 || itemOutlets(i).includes(outlet);
         const sysQty = outletQty(i.id, outlet);
@@ -8058,8 +8534,11 @@ function rLinens(){
 // When the screen's outlet filter is set to one outlet, collapse to that outlet only —
 // mirrors linenOutletChargedBreakdown() so the two columns stay consistent and no other
 // outlet (including old one-off mistakes) leaks through while a filter is active.
-function linenOutletBreakdown(it, outF){
+// allowedOutlets (optional): restricts the breakdown to only these outlets — used for the
+// Beach Experience login's Farmacy view, same leak-prevention reasoning as outletStockBreakdown().
+function linenOutletBreakdown(it, outF, allowedOutlets){
   if(outF){
+    if(allowedOutlets && !allowedOutlets.includes(outF)) return '<span style="color:var(--txt2);font-size:11px">—</span>';
     const qty = outletQty(it.id,outF);
     const canEdit = isFB();
     const clickAttr = canEdit ? ` onclick="directEditOutletQty('${it.id}','${outF}')"` : '';
@@ -8067,7 +8546,8 @@ function linenOutletBreakdown(it, outF){
   }
   const assigned  = itemOutlets(it);
   const withStock = linenScopeOutlets(it, OUTLETS_NO_WH().filter(o=>outletQty(it.id,o)>0));
-  const relevant  = [...new Set([...withStock, ...assigned])];
+  let relevant  = [...new Set([...withStock, ...assigned])];
+  if(allowedOutlets) relevant = relevant.filter(o=>allowedOutlets.includes(o));
   if(!relevant.length) return '<span style="color:var(--txt2);font-size:11px">—</span>';
   const colorMap  = {BARS:'pi',RESTAURANTS:'po',STAFF:'pg',OTHER:'pw'};
   const canEdit = isFB();
@@ -8090,7 +8570,13 @@ function linenOutletBreakdown(it, outF){
 // passes through unchanged, same as before.
 function linenScopeOutlets(it, candidates){
   const assigned = itemOutlets(it);
-  return assigned.length ? candidates.filter(o=>assigned.includes(o)) : candidates;
+  if(!assigned.length) return candidates;
+  // An item assigned at the general "Beach Experience" level (or any one of its named
+  // sub-locations) is legitimately charged to any of the group's 8 outlets — same reasoning
+  // as itemIsBeachExperience() — so a charge to a sub-location isn't "stray/out of scope" noise.
+  const beachGroup = OUTLET_GROUPS.BEACH || [];
+  const effectiveAssigned = assigned.some(o=>beachGroup.includes(o)) ? [...new Set([...assigned, ...beachGroup])] : assigned;
+  return candidates.filter(o=>effectiveAssigned.includes(o));
 }
 
 // Historical "what was ever charged" per outlet — a fixed reference point next to the live
@@ -8338,6 +8824,7 @@ function submitPMBatchPO(){
   const sup = (document.getElementById('pmPoBatchSup')?.value||'').trim();
   const date = document.getElementById('pmPoBatchDate')?.value||'';
   const seasonYear = autoSeasonYear(nd());
+  const costCenter = document.getElementById('pmPoBatchCostCenter')?.value||'';
   const qtyInputs = document.querySelectorAll('.po-pm-qty-input');
   const priceInputs = document.querySelectorAll('.po-pm-price-input');
   const lines = [];
@@ -8358,8 +8845,17 @@ function submitPMBatchPO(){
     ST.orders.push({
       id:poId, itemId:id, desc:it.desc||'',
       supplier:sup||it.supplier||'', ordQty:qty, recQty:0,
-      price, cost:qty*price, expectedDate:date, date:nd(), status:'Ordered', seasonYear, batchId
+      price, cost:qty*price, expectedDate:date, date:nd(), status:'Ordered', seasonYear, batchId, costCenter
     });
+    // Same per-item status update the equipment order flow already does — without it, the
+    // "Νέα Παραγγελία" status column (and the "Need/Pending/Received" status filter) can't tell
+    // a PM code just got ordered, even though ST.orders itself is correct.
+    if(!ST.poItemStatus) ST.poItemStatus = {};
+    ST.poItemStatus[id] = {
+      ...(ST.poItemStatus[id]||{}),
+      status:'pending',
+      orderDate: new Date().toISOString().slice(0,10)
+    };
   });
   sch();
   document.querySelectorAll('.po-pm-qty-input,.po-pm-price-input').forEach(inp=>inp.value='');
@@ -8390,6 +8886,7 @@ function rPOPMPending(){
         onchange="setOrderDateField('${o.id}','date',this.value)"></td>
       <td><input type="date" class="fi" style="height:30px;font-size:11.5px;padding:0 6px" value="${o.expectedDate||''}"
         onchange="setOrderDateField('${o.id}','expectedDate',this.value)"></td>
+      <td><select class="fi" style="height:30px;font-size:12px" onchange="setOrderCostCenter('${o.id}',this.value)">${costCenterOptionsHtml(o.costCenter||'')}</select></td>
       <td><span class="pill ${o.status==='Partial'?'pi':'pw'}">${o.status}</span></td>
       <td><div class="act-btns">
         <button class="btn bsm bo" onclick="receiveOrder('${o.id}');rPOPM()" title="Παραλαβή"><i class="ti ti-package-import"></i></button>
@@ -8397,7 +8894,7 @@ function rPOPMPending(){
         <button class="btn bsm br" onclick="cancelOrder('${o.id}');rPOPM()" title="Ακύρωση"><i class="ti ti-x"></i></button>
       </div></td>
     </tr>`;
-  }).join('') || '<tr><td colspan="14" class="es"><i class="ti ti-check"></i>Δεν υπάρχουν εκκρεμείς παραγγελίες</td></tr>';
+  }).join('') || '<tr><td colspan="15" class="es"><i class="ti ti-check"></i>Δεν υπάρχουν εκκρεμείς παραγγελίες</td></tr>';
 }
 
 function rPOPMReceived(){
@@ -8414,9 +8911,336 @@ function rPOPMReceived(){
       <td class="num" style="color:var(--otxt);font-weight:600">${fm(o.recQty||o.ordQty)}</td>
       <td class="num" style="font-size:11.5px">${fe(o.cost)}</td>
       <td style="font-size:11px;white-space:nowrap">${o.date||''}</td>
+      <td>${costCenterPill(o.costCenter)}</td>
       <td><span class="pill po">Received ✓</span></td>
     </tr>`;
-  }).join('') || '<tr><td colspan="10" class="es"><i class="ti ti-package-import"></i>Δεν υπάρχουν παραλαβές ακόμα</td></tr>';
+  }).join('') || '<tr><td colspan="11" class="es"><i class="ti ti-package-import"></i>Δεν υπάρχουν παραλαβές ακόμα</td></tr>';
+}
+
+// ══════════════════════════════════════════════════════
+// FARMACY — same underlying machinery as Γραφική Ύλη (ST.items, ST.movements,
+// wh()/outletQty()/totalOutlets(), the shared add/edit modal, deleteItem/restoreItem,
+// ST.orders) — items flagged isFarmacy:true, kept in their own screen with its own
+// catalog + orders tabs, reusing linenOutletBreakdown() as-is (generic, not linen-specific).
+// Location-independent like Γραφική Ύλη — has its own cost center/budget, not tied to
+// the Beach Experience outlet or any sub-location.
+// ══════════════════════════════════════════════════════
+let _farmTab = 'list';
+function switchFarmTab(tab){
+  if(tab==='orders' && !isFB()) tab = 'list'; // Beach Experience login can view/charge but never order
+  _farmTab = tab;
+  const btnIds = {list:'farmTabList', orders:'farmTabOrders'};
+  ['list','orders'].forEach(t=>{
+    document.getElementById('farmTabContent-'+t).style.display = t===tab ? '' : 'none';
+    const btn = document.getElementById(btnIds[t]);
+    if(btn) btn.className = t===tab ? 'btn bi' : 'btn';
+  });
+  rFarmacy();
+}
+function rFarmacy(){
+  if(_farmTab==='orders'){ rPOFarm(); return; }
+  const beachLogin = isBeachOutletLogin();
+  const outSel = document.getElementById('farmOutFlt');
+  const fillKey = beachLogin ? 'beach' : 'all';
+  if(outSel && outSel.dataset.filled !== fillKey){
+    // Beach Experience login can only ever filter/charge to its own 8 outlets.
+    outSel.innerHTML = beachLogin
+      ? '<option value="">Όλα τα Outlets</option>' + (OUTLET_GROUPS.BEACH||[]).map(o=>`<option>${o}</option>`).join('')
+      : '<option value="">Όλα τα Outlets</option>' + Object.entries(OUTLET_GROUPS).map(([g,os])=>`<optgroup label="── ${g} ──">${os.map(o=>`<option>${o}</option>`).join('')}</optgroup>`).join('');
+    outSel.dataset.filled = fillKey;
+  }
+  const q = (document.getElementById('farmQ').value||'').toLowerCase();
+  const outF = document.getElementById('farmOutFlt').value;
+  const fi = ST.items.filter(i=>{
+    if(!i.isFarmacy) return false;
+    if(q && !fuzzyMatch(i.id,q) && !fuzzyMatch(i.desc,q) && !fuzzyMatch(i.supplier,q) && !fuzzyMatch(i.invoiceName,q) && !fuzzyMatch(i.supplierCode,q)) return false;
+    if(outF && !itemOutlets(i).includes(outF)) return false;
+    return true;
+  });
+  document.getElementById('farmCnt').textContent = `${fi.length} εγγραφές`;
+
+  let totalStorageAll=0, totalOutAll=0, totalValAll=0, belowParCount=0;
+  const rows = fi.map((i,idx)=>{
+    const storageQty = wh(i.id), outQty = totalOutlets(i.id), tot = storageQty+outQty;
+    const val = tot*n(i.price);
+    totalStorageAll+=storageQty; totalOutAll+=outQty; totalValAll+=val;
+    const par = n(i.par);
+    const belowPar = par>0 && tot<par;
+    if(belowPar) belowParCount++;
+    const parBoxStyle = par<=0 ? '' : tot>par ? 'background:var(--obg);border-color:var(--obdr);color:var(--otxt)' : tot<par ? 'background:var(--rbg);border-color:var(--rbdr);color:var(--rtxt)' : '';
+    const actions = isFB() ? `<div class="act-btns">
+        <button class="btn bsm bi" onclick="openFarmCharge('${i.id}')" title="Χρέωση σε Outlet"><i class="ti ti-truck-delivery"></i></button>
+        <button class="btn bsm ${itemInvoiceCount(i.id)>0?'bi':'br'}" onclick="goToItemInvoices('${i.id}')" title="${itemInvoiceCount(i.id)>0?'Τιμολόγια αυτού του κωδικού ('+itemInvoiceCount(i.id)+')':'⚠ Δεν έχουν περαστεί τιμολόγια για αυτόν τον κωδικό'}"><i class="ti ti-receipt"></i></button>
+        <button class="btn bsm bw" onclick="openEdit('${i.id}')" title="Επεξεργασία"><i class="ti ti-dots"></i></button>
+        <button class="btn bsm br" onclick="deleteItem('${i.id}')" title="Διαγραφή"><i class="ti ti-x"></i></button>
+      </div>` : beachLogin ? `<div class="act-btns">
+        <button class="btn bsm bi" onclick="openFarmCharge('${i.id}')" title="Χρέωση σε Outlet"><i class="ti ti-truck-delivery"></i></button>
+      </div>` : '';
+    return `<tr>
+      <td class="num" style="font-size:11px;color:var(--txt2)">${idx+1}</td>
+      <td>${photoThumb(i)}</td>
+      <td><code style="font-size:11px;background:var(--bg2);padding:2px 6px;border-radius:4px;font-weight:600">${i.id}</code></td>
+      <td style="max-width:180px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap" title="${i.desc}${i.invoiceName?' · Τιμολόγιο: '+i.invoiceName:''}${i.supplierCode?' · Κωδ. Προμηθευτή: '+i.supplierCode:''}">${i.desc}${i.invoiceName?`<div style="font-size:10.5px;color:var(--itxt);overflow:hidden;text-overflow:ellipsis;white-space:nowrap"><i class="ti ti-receipt" style="font-size:10px"></i> ${i.invoiceName}</div>`:''}${i.supplierCode?`<div style="font-size:10.5px;color:var(--txt2);overflow:hidden;text-overflow:ellipsis;white-space:nowrap"><i class="ti ti-barcode" style="font-size:10px"></i> ${i.supplierCode}</div>`:''}</td>
+      <td style="font-size:12.5px">${i.supplier||'—'}</td>
+      <td class="num">${fe(i.price)}</td>
+      <td class="num" style="font-weight:600">${fm(storageQty)}${isFB() ? ` <button class="btn bsm bw" style="height:20px;width:20px;padding:0;vertical-align:middle" onclick="directEditWarehouseQty('${i.id}')" title="Άμεση διόρθωση ποσότητας αποθήκης"><i class="ti ti-pencil" style="font-size:10px"></i></button>` : ''}</td>
+      <td>${linenOutletBreakdown(i, outF, beachLogin ? OUTLET_GROUPS.BEACH : null)}</td>
+      <td class="num" style="font-weight:700;font-size:13px;color:${belowPar?'var(--rtxt)':'inherit'}">${fm(tot)}${belowPar?' <i class="ti ti-alert-triangle" style="font-size:11px" title="Κάτω από το Par Stock"></i>':''}</td>
+      <td class="num">${isFB() ? `<input type="number" class="fi" style="height:28px;width:64px;font-size:12px;text-align:right;${parBoxStyle}" min="0" value="${par||''}" placeholder="0" onchange="setItemPar('${i.id}',this.value)">` : fm(par)}</td>
+      <td>${actions}</td>
+    </tr>`;
+  });
+  rows.push(`<tr class="totals-row">
+    <td colspan="6" style="font-size:12px;color:var(--txt2);font-weight:600">ΣΥΝΟΛΟ (${fi.length} κωδικοί)</td>
+    <td class="num">${fm(totalStorageAll)}</td>
+    <td class="num">${fm(totalOutAll)}</td>
+    <td class="num" style="font-weight:700">${fm(totalStorageAll+totalOutAll)}</td>
+    <td></td>
+    <td></td>
+  </tr>`);
+  document.getElementById('farmTbl').innerHTML = rows.join('') || '<tr><td colspan="11" class="es">Δεν βρέθηκαν αποτελέσματα</td></tr>';
+
+  document.getElementById('farmKpis').innerHTML = `
+    <div class="kcard"><div class="klbl">Σύνολο Κωδικών</div><div class="kval">${fm(fi.length)}</div></div>
+    <div class="kcard"><div class="klbl">Αποθήκη</div><div class="kval">${fm(totalStorageAll)}</div></div>
+    <div class="kcard"><div class="klbl">Στα Outlets</div><div class="kval">${fm(totalOutAll)}</div></div>
+    <div class="kcard"><div class="klbl">Συνολική Αξία</div><div class="kval g">${fe(totalValAll)}</div></div>
+    <div class="kcard"><div class="klbl">Κάτω από Par Stock</div><div class="kval ${belowParCount>0?'r':''}">${fm(belowParCount)}</div><div class="ksub">χρειάζονται παραγγελία</div></div>
+  `;
+}
+
+let _farmChargeItemId = null;
+function openFarmCharge(itemId){
+  if(!canDirectCharge()){ toast('Δεν έχετε πρόσβαση','warn'); return; }
+  const it = ST.items.find(i=>i.id===itemId); if(!it) return;
+  _farmChargeItemId = itemId;
+  const sel = document.getElementById('farmChargeOutlet');
+  // Beach Experience login can only charge Farmacy stock to its own 8 outlets — F&B Manager keeps the full list.
+  sel.innerHTML = isBeachOutletLogin()
+    ? (OUTLET_GROUPS.BEACH||[]).map(o=>`<option>${o}</option>`).join('')
+    : Object.entries(OUTLET_GROUPS).map(([g,os])=>`<optgroup label="${g}">${os.map(o=>`<option>${o}</option>`).join('')}</optgroup>`).join('');
+  document.getElementById('farmChargeQty').value = 1;
+  document.getElementById('farmChargeInfo').innerHTML = `<b>${itemId}</b> — ${it.desc||''} &nbsp;|&nbsp; <b>Αποθήκη:</b> ${fm(wh(itemId))} τεμ.`;
+  om('farmChargeModal');
+}
+function doFarmCharge(){
+  if(!canDirectCharge()) return;
+  const itemId = _farmChargeItemId;
+  const it = ST.items.find(i=>i.id===itemId); if(!it) return;
+  const outlet = document.getElementById('farmChargeOutlet').value;
+  if(isBeachOutletLogin() && !(OUTLET_GROUPS.BEACH||[]).includes(outlet)){ toast('Δεν έχετε πρόσβαση σε αυτό το outlet','warn'); return; }
+  const qty = parseInt(document.getElementById('farmChargeQty').value)||0;
+  if(qty<1){ toast('Βάλτε ποσότητα > 0','warn'); return; }
+  const avail = wh(itemId);
+  if(qty>avail){ toast(`Ανεπαρκές απόθεμα αποθήκης: ${fm(avail)} τεμ.`,'warn'); return; }
+  ST.movements.push({_n:ST.movements.length+1, itemId, desc:it.desc||'',
+    type:'Outlet Charge', from:'Warehouse', to:outlet, qty,
+    price:n(it.price), date:nd(), user:isFB()?'F&B Manager':SESSION.outlet, note:'Χρέωση Farmacy από αποθήκη'});
+  sch(); cm('farmChargeModal');
+  toast(`${itemId}: χρεώθηκαν ${qty} τεμ. στο ${outlet} ✓`);
+  refreshCurrent(); badges();
+}
+
+// Equipment charge-to-outlet — the Beach Experience login's way of moving its own stock
+// (sun loungers, Beach Experience equipment, etc.) from Warehouse straight to one of its
+// own 8 outlets, with no approval/Requests step. No other outlet login can reach this.
+let _equipChargeItemId = null;
+function openEquipCharge(itemId){
+  if(!canDirectCharge()){ toast('Δεν έχετε πρόσβαση','warn'); return; }
+  const it = ST.items.find(i=>i.id===itemId); if(!it) return;
+  _equipChargeItemId = itemId;
+  const sel = document.getElementById('equipChargeOutlet');
+  sel.innerHTML = isBeachOutletLogin()
+    ? (OUTLET_GROUPS.BEACH||[]).map(o=>`<option>${o}</option>`).join('')
+    : Object.entries(OUTLET_GROUPS).map(([g,os])=>`<optgroup label="${g}">${os.map(o=>`<option>${o}</option>`).join('')}</optgroup>`).join('');
+  document.getElementById('equipChargeQty').value = 1;
+  document.getElementById('equipChargeInfo').innerHTML = `<b>${itemId}</b> — ${it.desc||''} &nbsp;|&nbsp; <b>Αποθήκη:</b> ${fm(wh(itemId))} τεμ.`;
+  om('equipChargeModal');
+}
+function doEquipCharge(){
+  if(!canDirectCharge()) return;
+  const itemId = _equipChargeItemId;
+  const it = ST.items.find(i=>i.id===itemId); if(!it) return;
+  const outlet = document.getElementById('equipChargeOutlet').value;
+  if(isBeachOutletLogin() && !(OUTLET_GROUPS.BEACH||[]).includes(outlet)){ toast('Δεν έχετε πρόσβαση σε αυτό το outlet','warn'); return; }
+  const qty = parseInt(document.getElementById('equipChargeQty').value)||0;
+  if(qty<1){ toast('Βάλτε ποσότητα > 0','warn'); return; }
+  const avail = wh(itemId);
+  if(qty>avail){ toast(`Ανεπαρκές απόθεμα αποθήκης: ${fm(avail)} τεμ.`,'warn'); return; }
+  ST.movements.push({_n:ST.movements.length+1, itemId, desc:it.desc||'',
+    type:'Outlet Charge', from:'Warehouse', to:outlet, qty,
+    price:n(it.price), date:nd(), user:isFB()?'F&B Manager':SESSION.outlet, note:'Χρέωση εξοπλισμού από αποθήκη'});
+  sch(); cm('equipChargeModal');
+  toast(`${itemId}: χρεώθηκαν ${qty} τεμ. στο ${outlet} ✓`);
+  refreshCurrent(); badges();
+}
+
+// ── ΠΑΡΑΓΓΕΛΙΕΣ FARMACY — self-contained tab inside sc-farmacy, mirroring the
+// Παραγγελία Γραφικής Ύλης machinery (rPOPM family) but scoped to isFarmacy items, and its own
+// pending/received tables instead of Procurement's equipment ones.
+function rPOFarm(){
+  rPOFarmItemList(); rPOFarmPending(); rPOFarmReceived();
+}
+
+function rPOFarmItemList(){
+  const q = (document.getElementById('farmPoItemQ')?.value||'').toLowerCase();
+  const items = ST.items.filter(i=>{
+    if(!i.isFarmacy) return false;
+    if(q && !fuzzyMatch(i.id,q) && !fuzzyMatch(i.desc,q)) return false;
+    return true;
+  });
+  document.getElementById('farmPoItemListTbl').innerHTML = items.map(i=>{
+    const whQ = wh(i.id), outQ = totalOutlets(i.id), tot = whQ+outQ;
+    const par = n(i.par);
+    const belowPar = par>0 && tot<par;
+    const parBoxStyle = par<=0 ? '' : tot>par ? 'background:var(--obg);border-color:var(--obdr);color:var(--otxt)' : tot<par ? 'background:var(--rbg);border-color:var(--rbdr);color:var(--rtxt)' : '';
+    return `<tr>
+      <td>${photoThumb(i,34)}</td>
+      <td><code style="font-size:11px">${i.id}</code></td>
+      <td style="max-width:160px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:12px">${i.desc}</td>
+      <td style="max-width:150px">${outletOwnerLabel(i)}</td>
+      <td class="num" style="color:var(--txt2)">${fm(whQ)}</td>
+      <td class="num" style="color:var(--txt2)">${fm(outQ)}</td>
+      <td class="num" style="font-weight:600;color:${belowPar?'var(--rtxt)':'inherit'}">${fm(tot)}${belowPar?' <i class="ti ti-alert-triangle" style="font-size:11px" title="Κάτω από το Par Stock"></i>':''}</td>
+      <td class="num">${isFB() ? `<input type="number" class="fi" style="height:28px;width:64px;font-size:12px;text-align:right;${parBoxStyle}" min="0" value="${par||''}" placeholder="0" onchange="setItemPar('${i.id}',this.value)">` : fm(par)}</td>
+      <td><input type="number" class="fi po-farm-qty-input" style="height:30px;font-size:13px;text-align:right;width:75px" min="0" placeholder="0"
+        data-id="${i.id}" data-price="${n(i.price)}" oninput="updatePoFarmSelCount()"></td>
+      <td><input type="number" class="fi po-farm-price-input" style="height:30px;font-size:12px;text-align:right;width:85px" min="0" step="0.01" placeholder="${n(i.price).toFixed(2)}"
+        data-id="${i.id}" oninput="updatePoFarmSelCount()"></td>
+      <td class="num" id="farmlinetot_${i.id}" style="font-weight:700;color:var(--itxt);font-size:13px">—</td>
+    </tr>`;
+  }).join('') || `<tr><td colspan="11" class="es">Κανένα αποτέλεσμα</td></tr>`;
+  updatePoFarmSelCount();
+}
+
+function updatePoFarmSelCount(){
+  const qtyInputs = document.querySelectorAll('.po-farm-qty-input');
+  const priceInputs = document.querySelectorAll('.po-farm-price-input');
+  let count = 0, grandTotal = 0;
+  qtyInputs.forEach((qInp, idx) => {
+    const qty = parseInt(qInp.value)||0;
+    const id = qInp.dataset.id;
+    const defaultPrice = parseFloat(qInp.dataset.price)||0;
+    const pInp = priceInputs[idx];
+    const price = parseFloat(pInp?.value)||defaultPrice;
+    const lineTotal = qty * price;
+    const ltCell = document.getElementById('farmlinetot_'+id);
+    if(ltCell){
+      if(qty>0){ ltCell.textContent = fe(lineTotal); ltCell.style.color='var(--itxt)'; }
+      else { ltCell.textContent = '—'; ltCell.style.color='var(--txt2)'; }
+    }
+    if(qty>0){ count++; grandTotal+=lineTotal; }
+  });
+  const sel = document.getElementById('farmPoSelCount');
+  if(sel){
+    sel.textContent = count>0 ? `${count} κωδικοί επιλεγμένοι` : 'Επιλέξτε ποσότητες παραπάνω';
+    sel.style.color = count>0 ? 'var(--itxt)' : 'var(--txt2)';
+  }
+  const totalRow = document.getElementById('farmPoGrandTotalRow');
+  const totalCell = document.getElementById('farmPoGrandTotal');
+  if(totalRow) totalRow.style.display = count>0 ? '' : 'none';
+  if(totalCell) totalCell.textContent = fe(grandTotal);
+}
+
+function clearPoFarmQtys(){
+  document.querySelectorAll('.po-farm-qty-input,.po-farm-price-input').forEach(inp=>inp.value='');
+  updatePoFarmSelCount();
+  toast('Ποσότητες καθαρίστηκαν');
+}
+
+function submitFarmBatchPO(){
+  if(!isFB()){ toast('Δεν έχετε πρόσβαση','warn'); return; } // Beach Experience login can charge Farmacy but never order it
+  const sup = (document.getElementById('farmPoBatchSup')?.value||'').trim();
+  const date = document.getElementById('farmPoBatchDate')?.value||'';
+  const seasonYear = autoSeasonYear(nd());
+  const costCenter = document.getElementById('farmPoBatchCostCenter')?.value||'';
+  const qtyInputs = document.querySelectorAll('.po-farm-qty-input');
+  const priceInputs = document.querySelectorAll('.po-farm-price-input');
+  const lines = [];
+  qtyInputs.forEach((inp,idx)=>{
+    const qty = parseInt(inp.value);
+    if(!qty || qty<1) return;
+    const id = inp.dataset.id;
+    const it = ST.items.find(i=>i.id===id); if(!it) return;
+    const priceEl = priceInputs[idx];
+    const price = parseFloat(priceEl?.value) || n(it.price);
+    lines.push({id, it, qty, price});
+  });
+  if(!lines.length){ toast('Βάλτε ποσότητα σε τουλάχιστον έναν κωδικό','warn'); return; }
+  if(!confirm(`Υποβολή παραγγελίας Farmacy;\n${lines.length} κωδικοί\nΠρομηθευτής: ${sup||'—'}\n\n${lines.map(l=>`${l.id}: ${l.qty} τεμ. × €${l.price.toFixed(2)}`).join('\n')}`)) return;
+  const batchId = 'FB-'+(++ST._pbc);
+  lines.forEach(({id,it,qty,price})=>{
+    const poId = 'PO-'+(++ST._poc);
+    ST.orders.push({
+      id:poId, itemId:id, desc:it.desc||'',
+      supplier:sup||it.supplier||'', ordQty:qty, recQty:0,
+      price, cost:qty*price, expectedDate:date, date:nd(), status:'Ordered', seasonYear, batchId, costCenter
+    });
+    if(!ST.poItemStatus) ST.poItemStatus = {};
+    ST.poItemStatus[id] = {
+      ...(ST.poItemStatus[id]||{}),
+      status:'pending',
+      orderDate: new Date().toISOString().slice(0,10)
+    };
+  });
+  sch();
+  document.querySelectorAll('.po-farm-qty-input,.po-farm-price-input').forEach(inp=>inp.value='');
+  updatePoFarmSelCount();
+  toast(`Παραγγελία Farmacy υποβλήθηκε! ${lines.length} κωδικοί ✓`);
+  rPOFarmPending();
+}
+
+function rPOFarmPending(){
+  const fi = ST.orders.filter(o=>(o.status==='Ordered'||o.status==='Partial') && ST.items.find(i=>i.id===o.itemId)?.isFarmacy).slice().reverse();
+  document.getElementById('farmPoPendingTbl').innerHTML = fi.map(o=>{
+    const it=ST.items.find(i=>i.id===o.itemId);
+    const pend=Math.max(0,n(o.ordQty)-n(o.recQty));
+    return `<tr>
+      <td><code style="font-size:11px">${o.id}</code></td>
+      <td>${photoThumb(it,32)}</td>
+      <td><code style="font-size:11px">${o.itemId}</code></td>
+      <td style="max-width:130px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:12px">${o.desc||''}</td>
+      <td style="max-width:140px">${it?outletOwnerLabel(it):'—'}</td>
+      <td style="font-size:12px">${o.supplier||'—'}</td>
+      <td class="num">${fm(o.ordQty)}</td>
+      <td class="num" style="color:var(--otxt)">${fm(o.recQty||0)}</td>
+      <td class="num" style="color:var(--wtxt);font-weight:600">${fm(pend)}</td>
+      <td><input type="number" class="fi po-price-input" style="height:30px;font-size:13px;font-weight:600;text-align:right" min="0" step="0.01" value="${n(o.price).toFixed(2)}"
+        data-order-id="${o.id}" onchange="setOrderPrice('${o.id}',this.value);rPOFarmPending()"></td>
+      <td class="num" style="font-size:11.5px">${fe(o.cost)}</td>
+      <td><input type="date" class="fi" style="height:30px;font-size:11.5px;padding:0 6px" value="${o.date||''}"
+        onchange="setOrderDateField('${o.id}','date',this.value)"></td>
+      <td><input type="date" class="fi" style="height:30px;font-size:11.5px;padding:0 6px" value="${o.expectedDate||''}"
+        onchange="setOrderDateField('${o.id}','expectedDate',this.value)"></td>
+      <td><select class="fi" style="height:30px;font-size:12px" onchange="setOrderCostCenter('${o.id}',this.value)">${costCenterOptionsHtml(o.costCenter||'')}</select></td>
+      <td><span class="pill ${o.status==='Partial'?'pi':'pw'}">${o.status}</span></td>
+      <td><div class="act-btns">
+        <button class="btn bsm bo" onclick="receiveOrder('${o.id}');rPOFarm()" title="Παραλαβή"><i class="ti ti-package-import"></i></button>
+        <button class="btn bsm bw" onclick="editOrder('${o.id}');rPOFarm()" title="Επεξεργασία"><i class="ti ti-dots"></i></button>
+        <button class="btn bsm br" onclick="cancelOrder('${o.id}');rPOFarm()" title="Ακύρωση"><i class="ti ti-x"></i></button>
+      </div></td>
+    </tr>`;
+  }).join('') || '<tr><td colspan="15" class="es"><i class="ti ti-check"></i>Δεν υπάρχουν εκκρεμείς παραγγελίες</td></tr>';
+}
+
+function rPOFarmReceived(){
+  const fi = ST.orders.filter(o=>o.status==='Received' && ST.items.find(i=>i.id===o.itemId)?.isFarmacy).slice().reverse();
+  document.getElementById('farmPoReceivedTbl').innerHTML = fi.map(o=>{
+    const it=ST.items.find(i=>i.id===o.itemId);
+    return `<tr>
+      <td><code style="font-size:11px">${o.id}</code></td>
+      <td>${photoThumb(it,32)}</td>
+      <td><code style="font-size:11px">${o.itemId}</code></td>
+      <td style="max-width:160px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:12px">${o.desc||''}</td>
+      <td style="max-width:140px">${it?outletOwnerLabel(it):'—'}</td>
+      <td style="font-size:12px">${o.supplier||'—'}</td>
+      <td class="num" style="color:var(--otxt);font-weight:600">${fm(o.recQty||o.ordQty)}</td>
+      <td class="num" style="font-size:11.5px">${fe(o.cost)}</td>
+      <td style="font-size:11px;white-space:nowrap">${o.date||''}</td>
+      <td>${costCenterPill(o.costCenter)}</td>
+      <td><span class="pill po">Received ✓</span></td>
+    </tr>`;
+  }).join('') || '<tr><td colspan="11" class="es"><i class="ti ti-package-import"></i>Δεν υπάρχουν παραλαβές ακόμα</td></tr>';
 }
 
 // ── "Απογραφή Λινών" report tab — a season-wide analytics view across all outlets,
@@ -9375,7 +10199,7 @@ function rOrderHistory(){
 
   // Receiving stats — equipment only (linens tracked separately), respects the same
   // year/status/search filters as the list below.
-  const equipOrders = orders.filter(o=>!ST.items.find(i=>i.id===o.itemId)?.isLinen && !ST.items.find(i=>i.id===o.itemId)?.isPM);
+  const equipOrders = orders.filter(o=>!ST.items.find(i=>i.id===o.itemId)?.isLinen && !ST.items.find(i=>i.id===o.itemId)?.isPM && !ST.items.find(i=>i.id===o.itemId)?.isFarmacy);
   const statsTotalOrdQty = equipOrders.reduce((s,o)=>s+n(o.ordQty),0);
   const statsRecQty = equipOrders.reduce((s,o)=>s+n(o.recQty||0),0);
   const statsPendQty = equipOrders.reduce((s,o)=>s+Math.max(0,n(o.ordQty)-n(o.recQty||0)),0);
@@ -10498,7 +11322,7 @@ function rHealthScore(){
   const outletF = document.getElementById('hsOutlet')?.value||'';
 
   let items = ST.items.filter(i=>{
-    if(i.isLinen || i.isPM) return false;
+    if(i.isLinen || i.isPM || i.isFarmacy) return false;
     if(q && !fuzzyMatch(i.id,q) && !fuzzyMatch(i.desc,q)) return false;
     if(catF && i.cat!==catF) return false;
     if(outletF && outletQty(i.id, outletF)===0) return false;
@@ -10931,7 +11755,7 @@ function rPriceAnalysis(){
 
   // Build rows
   let rows = ST.items.filter(i=>{
-    if(i.isLinen || i.isPM) return false;
+    if(i.isLinen || i.isPM || i.isFarmacy) return false;
     if(q && !fuzzyMatch(i.id,q) && !fuzzyMatch(i.desc,q)) return false;
     if(catF && i.cat !== catF) return false;
     return true;
@@ -12743,10 +13567,12 @@ function doMov(){
 // code — same modal/fields, just flagged isLinen and routed back to the Λινά screen.
 let _addingLinen = false;
 let _addingPM = false;
+let _addingFarmacy = false;
 function openAddItem(){
   if(!isFB()){ toast('Δεν έχετε πρόσβαση','warn'); return; }
   _addingLinen = false;
   _addingPM = false;
+  _addingFarmacy = false;
   _pendingPhoto=null;
   clearAddPh();
   ['nId','nDesc','nAlias','nInvName','nUsage','nSup','nSupCode','nPrice','nPar','nMin','nOpen','nShelf','nMealPeriod'].forEach(id=>document.getElementById(id).value='');
@@ -12769,6 +13595,13 @@ function openAddPM(){
   const catSel = document.getElementById('nCat');
   if(catSel && [...catSel.options].some(o=>o.value==='PRINTED MATERIALS')) catSel.value = 'PRINTED MATERIALS';
 }
+function openAddFarmacy(){
+  if(!isFB()){ toast('Δεν έχετε πρόσβαση','warn'); return; }
+  openAddItem();
+  _addingFarmacy = true;
+  const catSel = document.getElementById('nCat');
+  if(catSel && [...catSel.options].some(o=>o.value==='FARMACY')) catSel.value = 'FARMACY';
+}
 function doAdd(){
   if(!isFB()){ toast('Δεν έχετε πρόσβαση','warn'); return; }
   const id=document.getElementById('nId').value.trim();
@@ -12778,6 +13611,7 @@ function doAdd(){
   const outlets = Array.from(document.querySelectorAll('#nOutletChecks .oc-cb:checked')).map(cb=>cb.value);
   const isLinen = _addingLinen;
   const isPM = _addingPM;
+  const isFarmacy = _addingFarmacy;
   ST.items.push({
     id, desc, cat:document.getElementById('nCat').value,
     alias:document.getElementById('nAlias').value.trim(),
@@ -12792,9 +13626,9 @@ function doAdd(){
     shelf:document.getElementById('nShelf').value,
     usage:document.getElementById('nUsage').value.trim(),
     mealPeriod:document.getElementById('nMealPeriod').value,
-    photo:_pendingPhoto||'', status:'active', isLinen, isPM
+    photo:_pendingPhoto||'', status:'active', isLinen, isPM, isFarmacy
   });
-  _pendingPhoto=null; _addingLinen=false; _addingPM=false;
+  _pendingPhoto=null; _addingLinen=false; _addingPM=false; _addingFarmacy=false;
   sch(); cm('addModal'); populateSels(); badges();
   if(isLinen){
     toast(`Λινό ${id} προστέθηκε! Εμφανίζεται στα Λινά Bar/Εστιατορίων ✓`); refreshCurrent();
@@ -12802,6 +13636,9 @@ function doAdd(){
   } else if(isPM){
     toast(`Κωδικός ${id} προστέθηκε! Εμφανίζεται στη Γραφική Ύλη ✓`); refreshCurrent();
     go('pm', document.getElementById('niPM'));
+  } else if(isFarmacy){
+    toast(`Κωδικός ${id} προστέθηκε! Εμφανίζεται στο Farmacy ✓`); refreshCurrent();
+    go('farmacy', document.getElementById('niFarmacy'));
   } else {
     toast(`Κωδικός ${id} προστέθηκε! Εμφανίζεται στο Inventory και στα Outlets ✓`); refreshCurrent();
     go('inventory', document.querySelector('[onclick*="inventory"]'));
@@ -12976,7 +13813,7 @@ function sg(inpId, sgId, cbName, scopeOutlet, allTypes){
   const q=document.getElementById(inpId).value.toLowerCase();
   const box=document.getElementById(sgId);
   if(!q||q.length<1){box.style.display='none';return;}
-  let pool = allTypes ? ST.items.slice() : ST.items.filter(i=>!i.isLinen && !i.isPM);
+  let pool = allTypes ? ST.items.slice() : ST.items.filter(i=>!i.isLinen && !i.isPM && !i.isFarmacy);
   if(scopeOutlet){
     pool = pool.filter(i=>{
       const outs = itemOutlets(i);
@@ -13118,14 +13955,16 @@ const FLYOUT_ICONS = {
   'RESTAURANTS': 'ti-tools-kitchen',
   'STAFF': 'ti-users',
   'OTHER': 'ti-home',
-  'KITCHENS': 'ti-chef-hat'
+  'KITCHENS': 'ti-chef-hat',
+  'BEACH': 'ti-umbrella'
 };
 const FLYOUT_LABELS = {
   'BARS': 'Bars',
   'RESTAURANTS': 'Restaurants',
   'STAFF': 'Staff',
   'OTHER': 'Other',
-  'KITCHENS': 'Κουζίνες'
+  'KITCHENS': 'Κουζίνες',
+  'BEACH': 'Beach Experience'
 };
 let _flyoutCloseTimer = null;
 
