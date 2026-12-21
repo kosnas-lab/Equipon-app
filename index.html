@@ -39,6 +39,19 @@
     const _invoicePhotoCache = new Map();
     function _invoicePhotoId(inv, idx){ return inv.id+'_'+idx; }
 
+    // Item/loaner/invoice ids are free-text ("Κωδικός" field) and can contain characters
+    // Firebase forbids in a key (/ . # $ [ ]) — a code like "Q5020438 / Q50200551" turns
+    // `${node}/${id}.json` into extra, unintended path segments, so the photo silently lands
+    // somewhere other than where the bulk read later looks for it: the PUT "succeeds" but the
+    // photo never resolves, forever, for that one id only. Confirmed live: every item whose
+    // photo failed to show had a "/" in its code; every clean single-code item was fine.
+    // Percent-escaping just those forbidden characters keeps the id round-trippable and gives
+    // every lookup (write path and bulk-read map key) the same key, as long as both sides call
+    // this same function.
+    function _fbKey(id){
+      return String(id).replace(/[.#$\[\]\/]/g, c => '%'+c.charCodeAt(0).toString(16).toUpperCase());
+    }
+
     function _stripInvoicePhotosForSync(stateObj){
       if(!stateObj.invoices || !stateObj.invoices.length) return stateObj;
       let changed = false;
@@ -84,7 +97,7 @@
           if(_syncedInvoicePhotoIds.has(id)) return;
           _syncedInvoicePhotoIds.add(id); // optimistic, avoids re-upload storms before the PUT resolves
           _invoicePhotoCache.set(id, p);
-          tasks.push(()=>fetch(`${_FB_URL}/invoicePhotos/${id}.json?auth=${_FB_APIKEY}`, {
+          tasks.push(()=>fetch(`${_FB_URL}/invoicePhotos/${_fbKey(id)}.json?auth=${_FB_APIKEY}`, {
             method:'PUT', headers:{'Content-Type':'application/json'}, body: JSON.stringify(p)
           }).catch(()=>{ _syncedInvoicePhotoIds.delete(id); })); // let a later save retry it
         });
@@ -127,7 +140,7 @@
           const id = p.__photoRef;
           if(_invoicePhotoCache.has(id)){ inv.photos[idx] = _invoicePhotoCache.get(id); any = true; return; }
           fetches.push(
-            fetch(`${_FB_URL}/invoicePhotos/${id}.json?auth=${_FB_APIKEY}`)
+            fetch(`${_FB_URL}/invoicePhotos/${_fbKey(id)}.json?auth=${_FB_APIKEY}`)
               .then(r=>r.ok?r.json():null)
               .then(data=>{ if(data){ _invoicePhotoCache.set(id,data); inv.photos[idx]=data; _syncedInvoicePhotoIds.add(id); any = true; } })
               .catch(()=>{})
@@ -190,7 +203,7 @@
         if(!_photoIsEmbedded(obj.photo)) return;
         if(syncedIds.has(obj.id)) return;
         syncedIds.add(obj.id); // optimistic, avoids re-upload storms before the PUT resolves
-        tasks.push(()=>fetch(`${_FB_URL}/${node}/${obj.id}.json?auth=${_FB_APIKEY}`, {
+        tasks.push(()=>fetch(`${_FB_URL}/${node}/${_fbKey(obj.id)}.json?auth=${_FB_APIKEY}`, {
           method:'PUT', headers:{'Content-Type':'application/json'}, body: JSON.stringify(obj.photo)
         }).catch(()=>{ syncedIds.delete(obj.id); })); // let a later save retry it
       });
@@ -210,8 +223,8 @@
         const map = await r.json();
         if(!map) return;
         list.forEach(obj=>{
-          if(obj.photo && typeof obj.photo==='object' && obj.photo.__photoRef && map[obj.id]){
-            obj.photo = map[obj.id];
+          if(obj.photo && typeof obj.photo==='object' && obj.photo.__photoRef && map[_fbKey(obj.id)]){
+            obj.photo = map[_fbKey(obj.id)];
             syncedIds.add(obj.id);
           }
         });
