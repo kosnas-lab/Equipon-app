@@ -175,21 +175,26 @@
     // already-good in-memory photo back to an unresolved placeholder, which is exactly what
     // happened on a real import with many photos. Awaiting guarantees every photo node is
     // already written by the time anything else could notice the state changed.
+    // Bounded concurrency (via _runLimited, same as invoice photos): with hundreds of items each
+    // carrying a photo, firing every PUT at once overwhelmed the connection and silently failed
+    // most of them — invisibly, since each failure is swallowed by its own .catch() and
+    // Promise.all() on the collected tasks still resolves, so fbWrite() reported success even
+    // though Firebase's itemPhotos/loanerPhotos subtree ended up mostly empty. Confirmed live: a
+    // fresh device loading straight from the cloud showed no photos at all for an 850-item
+    // catalog, right after an import whose own success toast had already appeared.
     async function _syncSinglePhotos(stateObj, listKey, node, syncedIds){
       const list = stateObj[listKey];
       if(!list) return;
-      const puts = [];
+      const tasks = [];
       list.forEach(obj=>{
         if(!_photoIsEmbedded(obj.photo)) return;
         if(syncedIds.has(obj.id)) return;
         syncedIds.add(obj.id); // optimistic, avoids re-upload storms before the PUT resolves
-        puts.push(
-          fetch(`${_FB_URL}/${node}/${obj.id}.json?auth=${_FB_APIKEY}`, {
-            method:'PUT', headers:{'Content-Type':'application/json'}, body: JSON.stringify(obj.photo)
-          }).catch(()=>{ syncedIds.delete(obj.id); }) // let a later save retry it
-        );
+        tasks.push(()=>fetch(`${_FB_URL}/${node}/${obj.id}.json?auth=${_FB_APIKEY}`, {
+          method:'PUT', headers:{'Content-Type':'application/json'}, body: JSON.stringify(obj.photo)
+        }).catch(()=>{ syncedIds.delete(obj.id); })); // let a later save retry it
       });
-      if(puts.length) await Promise.all(puts);
+      if(tasks.length) await _runLimited(tasks, 6);
     }
 
     // One bulk GET for the whole subtree (not one request per item/loaner) — merges real base64
