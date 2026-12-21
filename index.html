@@ -121,6 +121,71 @@
       return any;
     }
 
+    // ── Item/loaner photos: same problem as invoice photos, same fix ──────────────────────────
+    // Items and loaners each carry a single `.photo` field (not an array like invoices), but the
+    // same payload-size problem applies: once enough of them carry a resized photo, embedding it
+    // directly in the main "state" blob can again exceed Firebase's effective write-size limit
+    // (and the browser's localStorage quota) — confirmed live: a real backup failed to sync with
+    // the exact same generic "couldn't parse JSON" HTTP 400 the invoice-photo comment above
+    // documents, alongside a localStorage-quota warning on the same dataset. Synced to their own
+    // small nodes exactly like invoice photos. Unlike invoices (hundreds of them, rarely all
+    // visible at once, so hydrated lazily per render), items/loaners are rendered broadly across
+    // many existing screens/exports at once — auditing every one of those call sites for lazy
+    // placeholder handling would be its own large, risky change. Instead, ALL item/loaner photos
+    // are bulk-fetched in two requests total (one per subtree, not one per photo) and merged back
+    // into ST on every read, so every existing render site keeps seeing a real base64 string in
+    // .photo, completely unchanged.
+    const _syncedItemPhotoIds = new Set();
+    const _syncedLoanerPhotoIds = new Set();
+    function _photoIsEmbedded(photo){ return !!photo && typeof photo === 'string' && photo.startsWith('data:'); }
+
+    function _stripSinglePhotosForSync(stateObj, listKey){
+      const list = stateObj[listKey];
+      if(!list || !list.length) return stateObj;
+      let changed = false;
+      const out = list.map(obj=>{
+        if(_photoIsEmbedded(obj.photo)){ changed = true; return {...obj, photo:{__photoRef:obj.id}}; }
+        return obj;
+      });
+      return changed ? {...stateObj, [listKey]: out} : stateObj;
+    }
+
+    // Fire-and-forget per photo, same as invoice photos — a slow/failed individual upload must
+    // never block or fail the main state write.
+    function _syncSinglePhotos(stateObj, listKey, node, syncedIds){
+      const list = stateObj[listKey];
+      if(!list) return;
+      list.forEach(obj=>{
+        if(!_photoIsEmbedded(obj.photo)) return;
+        if(syncedIds.has(obj.id)) return;
+        syncedIds.add(obj.id); // optimistic, avoids re-upload storms before the PUT resolves
+        fetch(`${_FB_URL}/${node}/${obj.id}.json?auth=${_FB_APIKEY}`, {
+          method:'PUT', headers:{'Content-Type':'application/json'}, body: JSON.stringify(obj.photo)
+        }).catch(()=>{ syncedIds.delete(obj.id); }); // let a later save retry it
+      });
+    }
+
+    // One bulk GET for the whole subtree (not one request per item/loaner) — merges real base64
+    // back into the matching list's .photo wherever a {__photoRef} placeholder is still there.
+    // No-ops (no network call at all) when nothing in the list actually needs it.
+    async function _fillSinglePhotosBulk(stateObj, listKey, node, syncedIds){
+      const list = stateObj && stateObj[listKey];
+      if(!list || !list.length) return;
+      if(!list.some(obj=>obj.photo && typeof obj.photo==='object' && obj.photo.__photoRef)) return;
+      try{
+        const r = await fetch(`${_FB_URL}/${node}.json?auth=${_FB_APIKEY}`, {cache:'no-store'});
+        if(!r.ok) return;
+        const map = await r.json();
+        if(!map) return;
+        list.forEach(obj=>{
+          if(obj.photo && typeof obj.photo==='object' && obj.photo.__photoRef && map[obj.id]){
+            obj.photo = map[obj.id];
+            syncedIds.add(obj.id);
+          }
+        });
+      } catch(e){}
+    }
+
     // Read from Realtime Database
     async function fbRead(){
       try{
@@ -133,7 +198,12 @@
         const raw = await r.json();
         if(raw == null) return null;
         const parsed = (typeof raw === 'string') ? JSON.parse(raw) : raw;
-        return _fillInvoicePhotosFromCache(parsed);
+        _fillInvoicePhotosFromCache(parsed);
+        await Promise.all([
+          _fillSinglePhotosBulk(parsed, 'items', 'itemPhotos', _syncedItemPhotoIds),
+          _fillSinglePhotosBulk(parsed, 'loaners', 'loanerPhotos', _syncedLoanerPhotoIds)
+        ]);
+        return parsed;
       } catch(e){ console.warn('fbRead error:', e); return null; }
     }
 
@@ -148,7 +218,11 @@
     async function fbWrite(stateObj){
       try{
         _syncInvoicePhotos(stateObj); // fire-and-forget; doesn't block or fail the main write
-        const lightState = _stripInvoicePhotosForSync(stateObj);
+        _syncSinglePhotos(stateObj, 'items', 'itemPhotos', _syncedItemPhotoIds);
+        _syncSinglePhotos(stateObj, 'loaners', 'loanerPhotos', _syncedLoanerPhotoIds);
+        let lightState = _stripInvoicePhotosForSync(stateObj);
+        lightState = _stripSinglePhotosForSync(lightState, 'items');
+        lightState = _stripSinglePhotosForSync(lightState, 'loaners');
         const data = {
           state: _stripLoneSurrogates(JSON.stringify(lightState)),
           updatedAt: Date.now()
@@ -187,7 +261,13 @@
             if(data && JSON.stringify(data) !== JSON.stringify(ST)){
               ST = data;
               applyStateDefaults();
-              localStorage.setItem(SK, JSON.stringify(ST));
+              // Same quota-safe stripping as save() — ST here already has real (not placeholder)
+              // photos resolved back in by fbRead(), so writing it to localStorage unstripped
+              // hits the exact same quota problem on every poll tick that picks up new data.
+              let lightPoll = _stripInvoicePhotosForSync(ST);
+              lightPoll = _stripSinglePhotosForSync(lightPoll, 'items');
+              lightPoll = _stripSinglePhotosForSync(lightPoll, 'loaners');
+              try{ localStorage.setItem(SK, JSON.stringify(lightPoll)); }catch(e){}
               if(SESSION){
                 refreshCurrent(); badges();
                 if(isOutlet()){ checkOutletNotifications(); }
@@ -2769,11 +2849,14 @@ let _fbWriteFailCount = 0;
 
 let _lsQuotaWarned = false;
 function save(){
-  // Invoice photos stay full-size in the live ST (every screen renders them directly), but
-  // localStorage's quota (~5-10MB) is a different, much smaller limit than Firebase's — with
-  // enough invoice photos the full JSON routinely exceeds it, same as it did for Firebase
-  // before that was fixed separately. Strip the same way before writing here too.
-  const json = JSON.stringify(_stripInvoicePhotosForSync(ST));
+  // Invoice/item/loaner photos stay full-size in the live ST (every screen renders them
+  // directly), but localStorage's quota (~5-10MB) is a different, much smaller limit than
+  // Firebase's — with enough photos the full JSON routinely exceeds it, same as it did for
+  // Firebase before that was fixed separately. Strip the same way before writing here too.
+  let lightST = _stripInvoicePhotosForSync(ST);
+  lightST = _stripSinglePhotosForSync(lightST, 'items');
+  lightST = _stripSinglePhotosForSync(lightST, 'loaners');
+  const json = JSON.stringify(lightST);
   // Always keep localStorage as offline fallback. If this throws (quota exceeded), _lastSavedJSON
   // must NOT be updated to match: it's compared against the actual on-disk localStorage content
   // by reloadStateFromStorage()'s 3s cross-tab poll, and if it were updated here despite the
@@ -2872,12 +2955,15 @@ _lastSavedJSON = JSON.stringify(ST);
     ST = window._fbInitialData;
     applyStateDefaults();
     migrateLegacyInvoiceDocs();
-    // Same quota-safe pattern as save(): strip invoice photos before writing to localStorage
-    // (a much smaller quota than Firebase's), and only update _lastSavedJSON if the write
-    // actually landed — otherwise the 3s cross-tab poll below reads back the old on-disk
-    // value, sees it differ from the (unwritten) new _lastSavedJSON, and "helpfully"
+    // Same quota-safe pattern as save(): strip invoice/item/loaner photos before writing to
+    // localStorage (a much smaller quota than Firebase's), and only update _lastSavedJSON if
+    // the write actually landed — otherwise the 3s cross-tab poll below reads back the old
+    // on-disk value, sees it differ from the (unwritten) new _lastSavedJSON, and "helpfully"
     // clobbers this correct in-memory ST with that stale data a moment after a correct boot.
-    const lightJson = JSON.stringify(_stripInvoicePhotosForSync(ST));
+    let lightBoot = _stripInvoicePhotosForSync(ST);
+    lightBoot = _stripSinglePhotosForSync(lightBoot, 'items');
+    lightBoot = _stripSinglePhotosForSync(lightBoot, 'loaners');
+    const lightJson = JSON.stringify(lightBoot);
     try{ localStorage.setItem(SK, lightJson); _lastSavedJSON = lightJson; }catch(e){}
     console.log('☁️ Loaded from Firestore');
     // If already logged in, refresh UI
