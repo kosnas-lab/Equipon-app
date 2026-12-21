@@ -150,19 +150,29 @@
       return changed ? {...stateObj, [listKey]: out} : stateObj;
     }
 
-    // Fire-and-forget per photo, same as invoice photos — a slow/failed individual upload must
-    // never block or fail the main state write.
-    function _syncSinglePhotos(stateObj, listKey, node, syncedIds){
+    // Unlike invoice photos (truly fire-and-forget), these ARE awaited by fbWrite() below before
+    // the main state write's updatedAt is bumped — otherwise a 15s poll (on this device or any
+    // other) landing between "main state already shows a placeholder" and "the individual photo
+    // PUT has actually finished" would bulk-fetch an incomplete itemPhotos/loanerPhotos subtree,
+    // and — since the poll replaces ST wholesale with whatever it just read — downgrade an
+    // already-good in-memory photo back to an unresolved placeholder, which is exactly what
+    // happened on a real import with many photos. Awaiting guarantees every photo node is
+    // already written by the time anything else could notice the state changed.
+    async function _syncSinglePhotos(stateObj, listKey, node, syncedIds){
       const list = stateObj[listKey];
       if(!list) return;
+      const puts = [];
       list.forEach(obj=>{
         if(!_photoIsEmbedded(obj.photo)) return;
         if(syncedIds.has(obj.id)) return;
         syncedIds.add(obj.id); // optimistic, avoids re-upload storms before the PUT resolves
-        fetch(`${_FB_URL}/${node}/${obj.id}.json?auth=${_FB_APIKEY}`, {
-          method:'PUT', headers:{'Content-Type':'application/json'}, body: JSON.stringify(obj.photo)
-        }).catch(()=>{ syncedIds.delete(obj.id); }); // let a later save retry it
+        puts.push(
+          fetch(`${_FB_URL}/${node}/${obj.id}.json?auth=${_FB_APIKEY}`, {
+            method:'PUT', headers:{'Content-Type':'application/json'}, body: JSON.stringify(obj.photo)
+          }).catch(()=>{ syncedIds.delete(obj.id); }) // let a later save retry it
+        );
       });
+      if(puts.length) await Promise.all(puts);
     }
 
     // One bulk GET for the whole subtree (not one request per item/loaner) — merges real base64
@@ -218,8 +228,10 @@
     async function fbWrite(stateObj){
       try{
         _syncInvoicePhotos(stateObj); // fire-and-forget; doesn't block or fail the main write
-        _syncSinglePhotos(stateObj, 'items', 'itemPhotos', _syncedItemPhotoIds);
-        _syncSinglePhotos(stateObj, 'loaners', 'loanerPhotos', _syncedLoanerPhotoIds);
+        await Promise.all([
+          _syncSinglePhotos(stateObj, 'items', 'itemPhotos', _syncedItemPhotoIds),
+          _syncSinglePhotos(stateObj, 'loaners', 'loanerPhotos', _syncedLoanerPhotoIds)
+        ]);
         let lightState = _stripInvoicePhotosForSync(stateObj);
         lightState = _stripSinglePhotosForSync(lightState, 'items');
         lightState = _stripSinglePhotosForSync(lightState, 'loaners');
@@ -246,6 +258,24 @@
 
     // Poll for changes every 15 seconds (simple sync without WebSockets)
     let _fbLastUpdate = 0;
+    // Defensive backstop: if a just-fetched item/loaner still carries an unresolved
+    // {__photoRef} placeholder (its own photo node hadn't landed/propagated yet for whatever
+    // reason) but the CURRENT in-memory ST already has a real photo for that same id, keep the
+    // real one instead of letting the wholesale "ST = data" replacement below downgrade it back
+    // to a placeholder — the bulk resolve in fbRead() only has what Firebase has right now, not
+    // what this session already knows is good.
+    function _preserveResolvedPhotos(oldST, newData, listKey){
+      const oldList = oldST && oldST[listKey], newList = newData && newData[listKey];
+      if(!oldList || !newList) return;
+      const oldById = new Map(oldList.map(o=>[o.id,o]));
+      newList.forEach(obj=>{
+        if(obj.photo && typeof obj.photo==='object' && obj.photo.__photoRef){
+          const old = oldById.get(obj.id);
+          if(old && _photoIsEmbedded(old.photo)) obj.photo = old.photo;
+        }
+      });
+    }
+
     function startFbPoll(){
       setInterval(async ()=>{
         try{
@@ -258,6 +288,10 @@
             // written, that write bumps updatedAt again and the next poll catches up.
             if(_fbWritePending) return;
             const data = await fbRead();
+            if(data){
+              _preserveResolvedPhotos(ST, data, 'items');
+              _preserveResolvedPhotos(ST, data, 'loaners');
+            }
             if(data && JSON.stringify(data) !== JSON.stringify(ST)){
               ST = data;
               applyStateDefaults();
@@ -2951,7 +2985,11 @@ _lastSavedJSON = JSON.stringify(ST);
   const localUpdatedAt = parseInt(localStorage.getItem(LOCAL_UPDATED_KEY)) || 0;
   const localIsNewer = !window._usedSeedData && localUpdatedAt > fbUpdatedAt;
   if(window._fbInitialData && !seedIsNewer && !localIsNewer){
-    // Cloud data available and at least as fresh as what we booted with — merge it
+    // Cloud data available and at least as fresh as what we booted with — merge it, but keep
+    // any item/loaner photo this device already had resolved if the cloud fetch still shows an
+    // unresolved placeholder for it (see _preserveResolvedPhotos for why).
+    _preserveResolvedPhotos(ST, window._fbInitialData, 'items');
+    _preserveResolvedPhotos(ST, window._fbInitialData, 'loaners');
     ST = window._fbInitialData;
     applyStateDefaults();
     migrateLegacyInvoiceDocs();
