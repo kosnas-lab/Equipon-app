@@ -2974,6 +2974,16 @@ function doFbWrite(){
   });
 }
 
+// Warn before the tab/app closes while a save is still in flight (_fbWritePending stays true
+// from the moment save() is called until fbWrite() actually confirms success). Without this,
+// closing right after adding e.g. an invoice photo silently discards that edit — the debounced
+// write, or the photo upload inside it, never gets the chance to finish. This was the real cause
+// behind invoice photos that looked attached locally but had no real data anywhere once synced:
+// nothing ever stopped the tab from closing mid-upload.
+window.addEventListener('beforeunload', function(e){
+  if(_fbWritePending){ e.preventDefault(); e.returnValue = ''; }
+});
+
 // ── Real-time sync via polling ───────────────────────────────────────────
 function startFirestoreSync(){
   startFbPoll();
