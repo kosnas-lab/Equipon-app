@@ -45,11 +45,22 @@
     // somewhere other than where the bulk read later looks for it: the PUT "succeeds" but the
     // photo never resolves, forever, for that one id only. Confirmed live: every item whose
     // photo failed to show had a "/" in its code; every clean single-code item was fine.
-    // Percent-escaping just those forbidden characters keeps the id round-trippable and gives
-    // every lookup (write path and bulk-read map key) the same key, as long as both sides call
-    // this same function.
+    // NOT percent-escaping here: "/" is not just a disallowed character value, it's the RTDB
+    // path separator itself — Firebase splits on it before any decoding, so "%2F" in the URL
+    // still produces an extra path segment server-side (confirmed: an earlier version of this
+    // fix used percent-escaping and the photo still never resolved on the real server, even
+    // though it looked correct against a mocked request). Substituting each forbidden character
+    // for safe literal text sidesteps that entirely — no "/" ever reaches the URL, so there's
+    // nothing left for Firebase to split on. Only needs to be deterministic and used identically
+    // on every write path and the bulk-read map lookup, not reversible.
     function _fbKey(id){
-      return String(id).replace(/[.#$\[\]\/]/g, c => '%'+c.charCodeAt(0).toString(16).toUpperCase());
+      return String(id)
+        .replace(/\//g, '_SLASH_')
+        .replace(/\./g, '_DOT_')
+        .replace(/#/g, '_HASH_')
+        .replace(/\$/g, '_DOLLAR_')
+        .replace(/\[/g, '_LB_')
+        .replace(/\]/g, '_RB_');
     }
 
     function _stripInvoicePhotosForSync(stateObj){
