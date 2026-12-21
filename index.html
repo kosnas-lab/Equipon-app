@@ -56,10 +56,26 @@
       return changed ? {...stateObj, invoices} : stateObj;
     }
 
-    // Fire-and-forget per photo — a slow/failed individual photo upload must never block or
-    // fail the main state write, since that's what keeps everything else in the app saving.
+    // Caps how many photo uploads run at once. A bulk import can suddenly leave hundreds of
+    // invoice photos unsynced in one go, and firing them all as simultaneous fetches can
+    // overwhelm the connection and fail outright, not just race — this keeps a bounded number
+    // in flight so a large backlog succeeds reliably instead of all at once.
+    async function _runLimited(tasks, limit){
+      let i = 0;
+      async function worker(){
+        while(i < tasks.length){ await tasks[i++](); }
+      }
+      await Promise.all(Array.from({length: Math.min(limit, tasks.length)}, worker));
+    }
+
+    // Awaited (not fire-and-forget) so the main state write below — which bumps updatedAt —
+    // only happens once every photo node is actually written. Otherwise the 15s poll or boot
+    // reconciliation on any device can bulk/lazy-read an incomplete invoicePhotos subtree and
+    // downgrade an already-good photo back to an unresolved placeholder — the exact bug already
+    // fixed for items/loaners (see _syncSinglePhotos below), which invoices shared before this.
     function _syncInvoicePhotos(stateObj){
-      if(!stateObj.invoices) return;
+      if(!stateObj.invoices) return Promise.resolve();
+      const tasks = [];
       stateObj.invoices.forEach(inv=>{
         if(!inv.photos) return;
         inv.photos.forEach((p,idx)=>{
@@ -68,11 +84,12 @@
           if(_syncedInvoicePhotoIds.has(id)) return;
           _syncedInvoicePhotoIds.add(id); // optimistic, avoids re-upload storms before the PUT resolves
           _invoicePhotoCache.set(id, p);
-          fetch(`${_FB_URL}/invoicePhotos/${id}.json?auth=${_FB_APIKEY}`, {
+          tasks.push(()=>fetch(`${_FB_URL}/invoicePhotos/${id}.json?auth=${_FB_APIKEY}`, {
             method:'PUT', headers:{'Content-Type':'application/json'}, body: JSON.stringify(p)
-          }).catch(()=>{ _syncedInvoicePhotoIds.delete(id); }); // let a later save retry it
+          }).catch(()=>{ _syncedInvoicePhotoIds.delete(id); })); // let a later save retry it
         });
       });
+      return tasks.length ? _runLimited(tasks, 6) : Promise.resolve();
     }
 
     // Synchronous, no-network substitution of {__photoRef:id} placeholders using whatever is
@@ -227,8 +244,8 @@
     let _lastFbWriteErrorMsg = '';
     async function fbWrite(stateObj){
       try{
-        _syncInvoicePhotos(stateObj); // fire-and-forget; doesn't block or fail the main write
         await Promise.all([
+          _syncInvoicePhotos(stateObj),
           _syncSinglePhotos(stateObj, 'items', 'itemPhotos', _syncedItemPhotoIds),
           _syncSinglePhotos(stateObj, 'loaners', 'loanerPhotos', _syncedLoanerPhotoIds)
         ]);
@@ -276,6 +293,26 @@
       });
     }
 
+    // Same backstop as _preserveResolvedPhotos, but for invoices' per-photo array shape —
+    // inv.photos[idx] is either a real base64 string or a {__photoRef} placeholder, not a
+    // single .photo field, so it needs its own matching logic.
+    function _preserveResolvedInvoicePhotos(oldST, newData){
+      const oldList = oldST && oldST.invoices, newList = newData && newData.invoices;
+      if(!oldList || !newList) return;
+      const oldById = new Map(oldList.map(o=>[o.id,o]));
+      newList.forEach(inv=>{
+        if(!inv.photos) return;
+        const old = oldById.get(inv.id);
+        if(!old || !old.photos) return;
+        inv.photos.forEach((p,idx)=>{
+          if(p && typeof p==='object' && p.__photoRef){
+            const oldP = old.photos[idx];
+            if(oldP && typeof oldP==='string' && oldP.startsWith('data:')) inv.photos[idx] = oldP;
+          }
+        });
+      });
+    }
+
     function startFbPoll(){
       setInterval(async ()=>{
         try{
@@ -291,6 +328,7 @@
             if(data){
               _preserveResolvedPhotos(ST, data, 'items');
               _preserveResolvedPhotos(ST, data, 'loaners');
+              _preserveResolvedInvoicePhotos(ST, data);
             }
             if(data && JSON.stringify(data) !== JSON.stringify(ST)){
               ST = data;
@@ -2990,6 +3028,7 @@ _lastSavedJSON = JSON.stringify(ST);
     // unresolved placeholder for it (see _preserveResolvedPhotos for why).
     _preserveResolvedPhotos(ST, window._fbInitialData, 'items');
     _preserveResolvedPhotos(ST, window._fbInitialData, 'loaners');
+    _preserveResolvedInvoicePhotos(ST, window._fbInitialData);
     ST = window._fbInitialData;
     applyStateDefaults();
     migrateLegacyInvoiceDocs();
