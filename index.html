@@ -13262,7 +13262,7 @@ function importAllData(input){
   const file = input.files[0]; if(!file) return;
   if(!confirm('Εισαγωγή δεδομένων;\n\nΟΛΑ τα τρέχοντα δεδομένα θα αντικατασταθούν από το αρχείο backup.\n\nΣυνέχεια;')) return;
   const reader = new FileReader();
-  reader.onload = e=>{
+  reader.onload = async e=>{
     try{
       const data = JSON.parse(e.target.result);
       ST = data;
@@ -13271,7 +13271,21 @@ function importAllData(input){
       save();
       refreshCurrent();
       badges();
-      toast('Import ολοκληρώθηκε ✓ — δεδομένα φορτώθηκαν');
+      // save() debounces the cloud write by 1200ms — force it immediately and wait for
+      // confirmation here, since import is a one-off action where losing the cloud write
+      // (e.g. the user closing the tab/app right after the "done" toast, before the debounce
+      // fires) would silently leave every other device reading stale data from Firebase.
+      clearTimeout(_fbSaveTimeout);
+      clearTimeout(_fbWriteRetryTimeout);
+      const ok = await fbWrite(ST);
+      if(ok){
+        _fbWritePending = false;
+        _fbWriteFailCount = 0;
+        toast('Import ολοκληρώθηκε ✓ — δεδομένα φορτώθηκαν και αποθηκεύτηκαν στο cloud');
+      } else {
+        toast('Import OK τοπικά, αλλά απέτυχε η αποστολή στο cloud — μην κλείσετε τον browser, προσπαθούμε ξανά','warn');
+        doFbWrite();
+      }
     } catch(err){
       toast('Σφάλμα κατά το import — ελέγξτε το αρχείο','warn');
     }
