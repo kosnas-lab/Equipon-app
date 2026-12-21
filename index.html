@@ -141,6 +141,10 @@
     // apart from a successful one — a silent failure here used to look identical to success,
     // which let the 15s poll below overwrite fresh local edits with stale server data (see
     // _fbWritePending in save()/doFbWrite() further down).
+    // Also stashes the actual reason in _lastFbWriteErrorMsg — a bare "write failed" toast gave
+    // no way to tell a payload-too-large 400 apart from a network drop or a bad API key, so a
+    // failed import looked identical regardless of cause and couldn't be diagnosed remotely.
+    let _lastFbWriteErrorMsg = '';
     async function fbWrite(stateObj){
       try{
         _syncInvoicePhotos(stateObj); // fire-and-forget; doesn't block or fail the main write
@@ -159,7 +163,11 @@
           throw new Error('HTTP '+r.status+' — '+body);
         }
         return true;
-      } catch(e){ console.warn('fbWrite error:', e); return false; }
+      } catch(e){
+        console.warn('fbWrite error:', e);
+        _lastFbWriteErrorMsg = (e && e.message) ? e.message : String(e);
+        return false;
+      }
     }
 
     // Poll for changes every 15 seconds (simple sync without WebSockets)
@@ -2804,7 +2812,7 @@ function doFbWrite(){
       // backoff — a single transient failure shouldn't require the user to notice and
       // manually re-save. Only warn once per failure streak, not on every retry.
       _fbWriteFailCount++;
-      if(_fbWriteFailCount===1) toast('Πρόβλημα σύνδεσης με το cloud — προσπαθούμε ξανά να αποθηκεύσουμε...','warn');
+      if(_fbWriteFailCount===1) toast('Πρόβλημα σύνδεσης με το cloud ('+_lastFbWriteErrorMsg+') — προσπαθούμε ξανά να αποθηκεύσουμε...','warn');
       const delay = Math.min(5000*_fbWriteFailCount, 30000);
       _fbWriteRetryTimeout = setTimeout(doFbWrite, delay);
     }
@@ -13301,7 +13309,7 @@ function importAllData(input){
         _fbWriteFailCount = 0;
         toast('Import ολοκληρώθηκε ✓ — δεδομένα φορτώθηκαν και αποθηκεύτηκαν στο cloud');
       } else {
-        toast('Import OK τοπικά, αλλά απέτυχε η αποστολή στο cloud — μην κλείσετε τον browser, προσπαθούμε ξανά','warn');
+        toast('Import OK τοπικά, αλλά απέτυχε η αποστολή στο cloud ('+_lastFbWriteErrorMsg+') — μην κλείσετε τον browser, προσπαθούμε ξανά','warn');
         doFbWrite();
       }
     } catch(err){
