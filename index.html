@@ -261,8 +261,14 @@
           state: _stripLoneSurrogates(JSON.stringify(lightState)),
           updatedAt: Date.now()
         };
+        // PATCH, not PUT: a PUT here replaces the ENTIRE /equipon node, wiping out every sibling
+        // key underneath it — itemPhotos, loanerPhotos, invoicePhotos — regardless of how
+        // carefully those uploads were awaited beforehand. This was the real reason photos kept
+        // vanishing from the cloud no matter what ordering/concurrency fix was applied: confirmed
+        // live via the Firebase console, where /equipon held only "state", nothing else, right
+        // after a write. PATCH only merges the given keys (state, updatedAt) and leaves the rest.
         const r = await fetch(`${_FB_URL}.json?auth=${_FB_APIKEY}`, {
-          method: 'PUT',
+          method: 'PATCH',
           headers: {'Content-Type':'application/json'},
           body: JSON.stringify(data)
         });
