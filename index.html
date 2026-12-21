@@ -2696,6 +2696,12 @@ function _defaultST(){
 }
 
 const SEED_VERSION_KEY = SK + '__seedVersion';
+// Wall-clock time of the last edit actually written to localStorage (see save()) — lets boot
+// tell a genuinely stale cloud copy apart from "cloud always wins": without this, a local edit
+// whose Firebase write never landed (offline moment, closed tab mid-debounce, an import whose
+// cloud write failed) was silently discarded the next time this device loaded the app, since
+// nothing recorded that local was ever ahead of the cloud snapshot it had last seen.
+const LOCAL_UPDATED_KEY = SK + '__localUpdatedAt';
 function initST(){
   try{
     // Try Firestore data first (loaded async before app start)
@@ -2776,7 +2782,10 @@ function save(){
       toast('Η τοπική αποθήκευση του browser είναι γεμάτη — οι αλλαγές αποθηκεύονται στο cloud αλλά όχι τοπικά. Αν το πρόβλημα επιμένει, ενημερώστε τον διαχειριστή.','warn');
     }
   }
-  if(localOk) _lastSavedJSON = json;
+  if(localOk){
+    _lastSavedJSON = json;
+    try{ localStorage.setItem(LOCAL_UPDATED_KEY, String(Date.now())); }catch(e){}
+  }
 
   // Debounced Firestore write via REST
   clearTimeout(_fbSaveTimeout);
@@ -2837,15 +2846,20 @@ initST();
 _lastSavedJSON = JSON.stringify(ST);
 
 // Then when Firestore is ready, update ST with cloud data — but only if the cloud copy is
-// actually newer than the snapshot embedded in this file. A plain "cloud always wins" is
-// wrong for a workflow where the same app is opened from several disconnected local
-// sessions (e.g. a corporate network that sometimes blocks the cloud database): an older,
-// stale cloud write must not override a fresher local/embedded snapshot on this device.
+// actually newer than the snapshot embedded in this file, AND not older than genuine local
+// edits already sitting in localStorage on THIS device. A plain "cloud always wins" is wrong
+// both for a disconnected-session workflow (see the seed comparison below) and for the far
+// more common case of a local edit (or a JSON import) whose Firebase write never actually
+// landed — e.g. the tab was closed before a debounced write fired, or a momentary network
+// drop — in which case this device's own localStorage is the only copy of the real data, and
+// blindly pulling the older cloud snapshot used to silently throw it away on the next load.
 (window._fbReady || Promise.resolve()).then(()=>{
   const fbUpdatedAt = window._fbUpdatedAt || 0;
   const thisSeedVersion = window._seedVersion || 0;
   const seedIsNewer = window._usedSeedData && thisSeedVersion > fbUpdatedAt;
-  if(window._fbInitialData && !seedIsNewer){
+  const localUpdatedAt = parseInt(localStorage.getItem(LOCAL_UPDATED_KEY)) || 0;
+  const localIsNewer = !window._usedSeedData && localUpdatedAt > fbUpdatedAt;
+  if(window._fbInitialData && !seedIsNewer && !localIsNewer){
     // Cloud data available and at least as fresh as what we booted with — merge it
     ST = window._fbInitialData;
     applyStateDefaults();
@@ -2860,19 +2874,23 @@ _lastSavedJSON = JSON.stringify(ST);
     console.log('☁️ Loaded from Firestore');
     // If already logged in, refresh UI
     if(SESSION){ refreshCurrent(); badges(); }
-  } else if(window._usedSeedData){
-    // Either Firebase genuinely had nothing, or what it had is older than this file's
-    // embedded snapshot (ST is already the seed from initST() in both cases) — push it to
-    // the cloud so this device's data becomes the shared baseline going forward, same as
-    // any other edit would.
+  } else if(window._usedSeedData || localIsNewer){
+    // Either Firebase genuinely had nothing, what it had is older than this file's embedded
+    // snapshot, or (most commonly) this device has local edits newer than the cloud's last
+    // confirmed write (ST is already that local/seed data from initST() in all three cases)
+    // — push it to the cloud so this device's data becomes the shared baseline going forward,
+    // same as any other edit would.
+    if(localIsNewer && !window._usedSeedData){
+      toast('Εντοπίστηκαν αλλαγές σε αυτή τη συσκευή που δεν είχαν σταλεί στο cloud — αποστέλλονται τώρα...','warn');
+    }
     sch();
   }
-  // Seed the 15s poll's "newest timestamp seen" baseline to whichever of cloud/seed we
+  // Seed the 15s poll's "newest timestamp seen" baseline to whichever of cloud/seed/local we
   // actually trusted, NOT 0. Otherwise the poll's very first tick treats the stale cloud
   // updatedAt as "newer than anything we've seen" (0) and overwrites the correctly-seeded
-  // ST with that same stale data a few seconds after a correct boot — the seed comparison
-  // above only protects the initial load, not this ongoing sync loop.
-  _fbLastUpdate = Math.max(fbUpdatedAt, thisSeedVersion);
+  // ST with that same stale data a few seconds after a correct boot — the seed/local
+  // comparisons above only protect the initial load, not this ongoing sync loop.
+  _fbLastUpdate = Math.max(fbUpdatedAt, thisSeedVersion, localUpdatedAt);
   startFirestoreSync();
 }).catch(e=>{
   console.warn('Firebase init error:', e);
